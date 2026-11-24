@@ -109,6 +109,7 @@
             summaryBox.append('<div style="font-size:medium;font-weight:bold;font-style:normal">' + summaryHeader + '</div><div/>');
             macroList.forEach((macro) => {
             let foundMacros = $(startPoint + " *[data-macro-name=" + macro + "]");
+                alert(foundMacros.length);
                 if (foundMacros) {
             if (foundMacros.length > 0) {
             found = true;
