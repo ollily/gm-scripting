@@ -32,8 +32,8 @@
  0.03.001: Bugfix version
  */
 
-(function () {
-'use strict';
+(function() {
+    'use strict';
     const appTitle = 'DCM';
     const appVersion = '0.03.001';
     const macrUnsupp = ["attachment-table", "csv", "gallery", "unmigrated-wiki-markup", "search", "spaces", "loremipsum", "projectdoc-story-points", "projectdoc-story-relevance", "projectdoc-story-status", "projectdoc-actor-type", "projectdoc-communication-type", "projectdoc-feature-importance", "projectdoc-issue-severity", "projectdoc-issue-status", "projectdoc-project-constraint-type", "projectdoc-project-vision-type", "projectdoc-quality-scenario-type", "projectdoc-technical-debt-quality", "projectdoc-use-case-level", "projectdoc-user-character-type", "projectdoc-user-type", "vbcp-enterprise-process-net-macro", "workflow-reporter", "html", "html-include", "rss", "rss-include", "um-rule-blue", "um-iframe", "um-css-style", "link-to", "child-counter", "incoming-links", "orphaned-links", "outgoing-links", "undefined-links", "link-window", "projectdoc-stakeholder-rating-macro", "projectdoc-hide", "projectdoc-display-all-properties-macro", "projectdoc-display-all-space-properties-macro", "projectdoc-display-space-attribute-macro", "projectdoc-index-entries-table-macro", "projectdoc-tag-list-macro", "projectdoc-action-button-macro", "projectdoc-attachment-link-macro", "projectdoc-box-deprecated", "projectdoc-box-fault", "projectdoc-box-feedback", "projectdoc-box-generic", "projectdoc-box-pending", "projectdoc-box-question", "projectdoc-box-references", "projectdoc-box-version", "projectdoc-changelog-macro", "projectdoc-complexity", "projectdoc-count-macro", "projectdoc-even-rating-macro", "projectdoc-hml-rating", "projectdoc-level-macro", "projectdoc-priority", "projectdoc-property-display-as-list-macro", "projectdoc-random-static-transclusion-macro", "projectdoc-table-set-macro", "projectdoc-transclusion-property-display-as-link-macro", "projectdoc-transclusion-text-macro", "excerpt-includeplus", "ai-table", "spreadsheet-body-table", "spreadsheet-include", "spreadsheet-table", ];
@@ -60,71 +60,70 @@
     const cssTransition = "dcm-cssTransition";
     const styleTransition = "border:5px solid #b0c800 !important;background-color: #b0c800 !important;border-radius: 5px; display: inline !important; visibility: visible !important;";
     const styles = new Map([
-    [cssUnsupp, styleUnsupp],
-    [cssMaybe, styleMaybe],
-    [cssTransition, styleTransition],
-    [cssContainer, styleContainer],
-    [cssTitle, styleTitle],
-    [cssTitleDiv, styleTitleDiv],
-    [cssTitleButton, styleTitleButton],
-    [cssContent, styleContent],
-    [cssContentDiv, styleContentDiv],
+        [cssUnsupp, styleUnsupp],
+        [cssMaybe, styleMaybe],
+        [cssTransition, styleTransition],
+        [cssContainer, styleContainer],
+        [cssTitle, styleTitle],
+        [cssTitleDiv, styleTitleDiv],
+        [cssTitleButton, styleTitleButton],
+        [cssContent, styleContent],
+        [cssContentDiv, styleContentDiv],
     ]);
     const Func = {
-    createCss: function () {
-    let pageHeader = $("head");
-        if (pageHeader) {
-    pageHeader.append('<style id="dcm-styleTag"/>');
-        let styleTag = $("#dcm-styleTag");
-        if (styleTag) {
-    styles.forEach((styleText, cssStyle) => {
-    let styleEntry = "." + cssStyle + " {" + styleText + "}";
-        styleTag.append(styleEntry);
-    });
-    }
-    ;
-    }
-    },
-        createSumBox: function (parent, title, version) {
-        let container;
-            if (parent) {
-        let appTitle = title + "-" + version;
-            container = '<div id="dcm-sum-container" class="dcm-cssContainer">';
-            container += '<div id="dcm-sum-title" class="dcm-cssTitle"><div style="text-align:left">' + appTitle + '</div><div><button id="dcm-btn-start" alt="Start" title="Start Analysis">Start</button><button id="dcm-btn-close" alt="Close" title="Close">X</button></div></div>';
-            container += '<div id="dcm-sum-content" class="dcm-cssContent"></div>';
-            container += '</div>';
-            parent.prepend(container);
-            $("#dcm-btn-start").on("click", function () {
-        Func.analyze("#content")
-        });
-            $("#dcm-btn-close").on("click", function () {
-        Func.close()
-        });
-        }
-
-        return container;
+        createCss: function() {
+            let pageHeader = $("head");
+            if (pageHeader) {
+                pageHeader.append('<style id="dcm-styleTag"/>');
+                let styleTag = $("#dcm-styleTag");
+                if (styleTag) {
+                    styles.forEach((styleText, cssStyle) => {
+                        let styleEntry = "." + cssStyle + " {" + styleText + "}";
+                        styleTag.append(styleEntry);
+                    });
+                };
+            }
         },
-        searchMacros: function (macroList, cssClazz, summaryBox, summaryHeader, startPoint) {
-        let found = false;
+        createSumBox: function(parent, title, version) {
+            let container;
+            if (parent) {
+                let appTitle = title + "-" + version;
+                container = '<div id="dcm-sum-container" class="dcm-cssContainer">';
+                container += '<div id="dcm-sum-title" class="dcm-cssTitle"><div style="text-align:left">' + appTitle + '</div><div><button id="dcm-btn-start" alt="Start" title="Start Analysis">Start</button><button id="dcm-btn-close" alt="Close" title="Close">X</button></div></div>';
+                container += '<div id="dcm-sum-content" class="dcm-cssContent"></div>';
+                container += '</div>';
+                parent.prepend(container);
+                $("#dcm-btn-start").on("click", function() {
+                    Func.analyze("#content")
+                });
+                $("#dcm-btn-close").on("click", function() {
+                    Func.close()
+                });
+            }
+
+            return container;
+        },
+        searchMacros: function(macroList, cssClazz, summaryBox, summaryHeader, startPoint) {
+            let found = false;
             summaryBox.append('<div style="font-size:medium;font-weight:bold;font-style:normal">' + summaryHeader + '</div><div/>');
             macroList.forEach((macro) => {
-            let foundMacros = $(startPoint + " *[data-macro-name=" + macro + "]");
+                let foundMacros = $(startPoint + " *[data-macro-name=" + macro + "]");
                 alert(foundMacros.length);
                 if (foundMacros) {
-            if (foundMacros.length > 0) {
-            found = true;
-                summaryBox.append("<div>" + macro + "</div><div>" + foundMacros.length + "</div>")
-                foundMacros.addClass(cssClazz);
-                foundMacros.attr("title", macro);
-            }
-            }
+                    if (foundMacros.length > 0) {
+                        found = true;
+                        summaryBox.append("<div>" + macro + "</div><div>" + foundMacros.length + "</div>")
+                        foundMacros.addClass(cssClazz);
+                        foundMacros.attr("title", macro);
+                    }
+                }
             });
             if (!found) {
-        summaryBox.append('<div>-</div><div/>');
-        }
+                summaryBox.append('<div>-</div><div/>');
+            }
         },
-        analyze: function (startPoint) {
-        $("body").css("cursor", "progress");
+        analyze: function(startPoint) {
+            $("body").css("cursor", "progress");
             // remove previous analysis
             let oldContent = $("#dcm-sum-content div");
             oldContent.remove();
@@ -141,21 +140,21 @@
             Func.searchMacros(macrTransition, cssTransition, summaryBox, summaryHeader, startPoint);
             $("body").css("cursor", "default");
         },
-        close: function () {
-        $("#dcm-sum-container").remove();
+        close: function() {
+            $("#dcm-sum-container").remove();
             $("#dcm-styleTag").remove();
         }
     };
     const App = {
-    start: function () {
-    Func.createCss();
-        let container = Func.createSumBox($("body"), appTitle, appVersion);
-    }
+        start: function() {
+            Func.createCss();
+            let container = Func.createSumBox($("body"), appTitle, appVersion);
+        }
     };
     const Init = {
-    start: function () {
-    App.start();
-    }
+        start: function() {
+            App.start();
+        }
     };
     Init.start();
-    })();
+})();
