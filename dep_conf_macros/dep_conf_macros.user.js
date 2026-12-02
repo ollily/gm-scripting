@@ -1,6 +1,6 @@
 // ==UserScript==
-// @name            Deprecated Confluence Macros
-// @name:de         Veraltete Confluence Makros
+// @name            Deprecated Confluence Macros-DEV
+// @name:de         Veraltete Confluence Makros-DEV
 // @description     Marks all confluence macros, which will not be available on the cloud
 // @description:de  Markiert alle Confluence Makros, welche in der Cloud nicht mehr zur Verfügung stehen
 // @tag             Atlassian
@@ -19,7 +19,7 @@
 // @icon            https://cdn.jsdelivr.net/gh/ollily/gm-scripting/dep_conf_macros/resource/logo.png
 // @namespace       http://coding.glowa-net.com
 // @run-at          document-end
-// @version         9.02.002
+// @version         0.05.001
 // @require         https://releases.jquery.com/git/jquery-3.x-git.slim.min.js
 // @include         /^https://.*\..*/spaces/.+$/
 // @include         /^https://.*\..*/pages/resumedraft\.action.+$/
@@ -32,162 +32,215 @@
  0.01.001: Initial Version
  0.02.001: Optimizing code
  0.02.002: Macrolist updated (24.11.26)
+ 0.03.001: Analyze editable content
+ 0.05.001: Rewrite macro tagging
  */
 
 (function() {
-'use strict';
+    'use strict';
     const appTitle = 'DCM';
-    const appVersion = '0.03.001';
+    const appVersion = '9.99.999';
+    // Colors
+    const colUnsupp = "#e90f40";
+    const colMaybe = "#7bcef6";
+    const colTransition = "#b0c800";
+    const colBorderPrimary = "#0068a9";
+    const colBackgroundPrimary = "hsl(203, 100%, 96%)";
+    const colTextNormal = "#000000";
+    const colTextInvert = "#F5F5F5";
+    const colButtonPrimary = "#657200";
+    const padding = "2px";
+    const paddingStrong = "5px";
+    const margin = "2px";
+    const marginStrong = "5px";
+    const border = "2px";
+    const borderStrong = "3px";
+    // Confluence macros
     const macrUnsupp = ["attachment-table", "csv", "gallery", "unmigrated-wiki-markup", "search", "spaces", "loremipsum", "projectdoc-story-points", "projectdoc-story-relevance", "projectdoc-story-status", "projectdoc-actor-type", "projectdoc-communication-type", "projectdoc-feature-importance", "projectdoc-issue-severity", "projectdoc-issue-status", "projectdoc-project-constraint-type", "projectdoc-project-vision-type", "projectdoc-quality-scenario-type", "projectdoc-technical-debt-quality", "projectdoc-use-case-level", "projectdoc-user-character-type", "projectdoc-user-type", "vbcp-enterprise-process-net-macro", "workflow-reporter", "html", "html-include", "rss", "rss-include", "um-rule-blue", "um-iframe", "um-css-style", "link-to", "child-counter", "incoming-links", "orphaned-links", "outgoing-links", "undefined-links", "link-window", "projectdoc-stakeholder-rating-macro", "projectdoc-hide", "projectdoc-display-all-properties-macro", "projectdoc-display-all-space-properties-macro", "projectdoc-display-space-attribute-macro", "projectdoc-index-entries-table-macro", "projectdoc-tag-list-macro", "projectdoc-action-button-macro", "projectdoc-attachment-link-macro", "projectdoc-box-deprecated", "projectdoc-box-fault", "projectdoc-box-feedback", "projectdoc-box-generic", "projectdoc-box-pending", "projectdoc-box-question", "projectdoc-box-references", "projectdoc-box-version", "projectdoc-changelog-macro", "projectdoc-complexity", "projectdoc-count-macro", "projectdoc-even-rating-macro", "projectdoc-hml-rating", "projectdoc-level-macro", "projectdoc-priority", "projectdoc-property-display-as-list-macro", "projectdoc-random-static-transclusion-macro", "projectdoc-table-set-macro", "projectdoc-transclusion-property-display-as-link-macro", "projectdoc-transclusion-text-macro", "excerpt-includeplus", "ai-table", "spreadsheet-body-table", "spreadsheet-include", "spreadsheet-table", ];
     const macrMaybe = ["portfolio-for-jira-plan", "jql-table", "json-table", "table-plus", "gadget", "viewdoc", "viewppt", "vbcp-macro-enterprise", "add-page", "add-page-form", "link-page", "projectdoc-hide-from-anonymous-user-macro", "projectdoc-definition-list-macro", "projectdoc-aside-panel-macro", "projectdoc-box-example", "projectdoc-box-info", "projectdoc-box-tip", "projectdoc-box-warning", "projectdoc-code-block-placeholder-macro", "projectdoc-content-marker", "projectdoc-create-one-document-macro", "projectdoc-display-template-list", "projectdoc-dynamic-document-link-macro", "projectdoc-in-document-link-macro", "projectdoc-layout-element-macro", "projectdoc-page-include-macro", "projectdoc-physical-children-macro", "projectdoc-properties-supplier-from-documents-macro", "projectdoc-properties-supplier-macro", "projectdoc-properties-supply-by-attachment-macro", "projectdoc-quote", "projectdoc-space-list-macro", "projectdoc-space-property-display-macro", "projectdoc-steps-macro", "projectdoc-tour-by-property-macro", "projectdoc-transclusion-macro", "projectdoc-section", "projectdoc-transclude-documents-macro", "projectdoc-transclusion-ancestor-property-macro", "projectdoc-transclusion-properties-display", "projectdoc-transclusion-property-display-as-image-macro", "projectdoc-transclusion-property-display-ref", "projectdoc-transclusion-property-display-ref-concat", "projectdoc-transclusion-ref-macro", "includeplus", "sv-pagetree", "table-chart", "table-filter", "csv-table", "json-from-table", "pivot-table", "table-excerpt", "table-excerpt-include", "table-joiner", ];
     const macrTransition = ["create-from-template", "projectdoc-hide-from-reader-macro", "projectdoc-table-merger-macro", "projectdoc-box-caution", "projectdoc-box-note", "projectdoc-display-list", "projectdoc-display-table", "projectdoc-iteration", "projectdoc-link-external", "projectdoc-link-wiki", "projectdoc-name-list", "projectdoc-primary-page-property-display-macro", "projectdoc-properties-marker", "projectdoc-quote-external", "projectdoc-tour-macro", "projectdoc-transclusion-parent-property", "projectdoc-transclusion-property-display", "scroll-exportbutton", ];
-    // Controlbox
-    const cssContainer = "dcm-cssContainer";
-    const styleContainer = "position:fixed;right:200px;bottom:35px;min-width:100px;max-width:50%;min-height:20px;max-height:95%;padding:0;margin:0 5px 5px 0;border:2px solid #0068a9;border-radius:5px;background-color:hsl(203, 100%, 96%);color:#000000;display:grid;grid-template-columns:auto;visibility:visible;z-index:9999;";
-    const cssTitle = "dcm-cssTitle";
-    const styleTitle = "display:grid;row-gap:0;grid-template-columns:auto auto;margin:0;padding:2px 0 0 0;font-weight:bold;color:#F5F5F5;background-color:#0068a9";
-    const cssTitleDiv = "dcm-cssTitle div";
-    const styleTitleDiv = "margin:0;padding:0 0 0 2px;text-align:right";
-    const cssTitleButton = "dcm-cssTitle button";
-    const styleTitleButton = "border:1px solid #657200;border-radius:5px;color:#657200;margin:0 1px 3px 1px;padding:0 2px;font-weight:bold;cursor:pointer;";
-    const cssContent = "dcm-cssContent";
-    const styleContent = "display:grid;row-gap:0;grid-template-columns:auto auto;margin:5px 0;padding:0;";
-    const cssContentDiv = "dcm-cssContent div";
-    const styleContentDiv = "font-size:smaller;font-weight:normal;font-style;normal;margin:0;padding:0 5px;";
-    // Marking macros
-    const cssUnsupp = "dcm-cssUnsupp";
-    const styleUnsupp = "border:5px solid #e90f40 !important;background-color: #e90f40 !important;border-radius: 5px; display: inline !important; visibility: visible !important;";
-    const cssMaybe = "dcm-cssMaybe";
-    const styleMaybe = "border:5px solid #7bcef6 !important;background-color: #7bcef6 !important;border-radius: 5px; display: inline !important; visibility: visible !important;";
-    const cssTransition = "dcm-cssTransition";
-    const styleTransition = "border:5px solid #b0c800 !important;background-color: #b0c800 !important;border-radius: 5px; display: inline !important; visibility: visible !important;";
-    const stylesAnalysis = new Map([
-    [cssUnsupp, styleUnsupp],
-    [cssMaybe, styleMaybe],
-    [cssTransition, styleTransition],
+    // Marking macros CSS
+    const cssUnsupp = "dcm-css-unsupp";
+    const styleUnsupp = `border:${borderStrong} solid ${colUnsupp} !important;background-color: ${colUnsupp} !important;border-radius: ${borderStrong}; display: block !important; visibility: visible !important;`;
+    const cssMaybe = "dcm-css-maybe";
+    const styleMaybe = `border:${borderStrong} solid ${colMaybe} !important;background-color: ${colMaybe} !important;border-radius: ${borderStrong}; display: block !important; visibility: visible !important;`;
+    const cssTransition = "dcm-css-transition";
+    const styleTransition = `border:${borderStrong} solid ${colTransition} !important;background-color: ${colTransition} !important;border-radius: ${borderStrong}; display: block !important; visibility: visible !important;`;
+    // HTML tags id
+    const idSummaryBox = "dcm-id-summ-container";
+    const idSummaryContent = "dcm-id-summ-content";
+    const idSummaryTitle = "dcm-id-summ-title";
+    const idButtStart = "dcm-id-summ-btn-start";
+    const idButtClose = "dcm-id-summ-btn-close";
+    const idStyleTagAnalysis = "dcm-id-styletag-analysis";
+    const idStyleTagSummBox = "dcm-id-styletag-summbox";
+    // Controlbox CSS
+    const cssContainer = "dcm-css-summ-container";
+    const styleContainer = `position:fixed;right:200px;bottom:35px;min-width:100px;max-width:50%;min-height:20px;max-height:95%;border:2px solid ${colBorderPrimary};border-radius:${borderStrong};padding:0;margin:0 ${marginStrong} ${marginStrong} 0;background-color:${colBackgroundPrimary};color:${colTextNormal};display:grid;grid-template-columns:auto;visibility:visible;z-index:65536;`;
+    const cssTitle = "dcm-css-summ-title";
+    const styleTitle = `border:0 none transparent;margin:0;padding:${padding} 0 0 0;font-weight:bold;color:${colTextInvert};background-color:${colBorderPrimary};display:grid;row-gap:0;grid-template-columns:auto auto;`;
+    const cssTitleDiv = "dcm-css-summ-title div";
+    const styleTitleDiv = `border:0 none transparent;margin:0;padding:0 0 0 ${padding};text-align:right;`;
+    const cssTitleButton = "dcm-css-summ-title button";
+    const styleTitleButton = `border:${border} solid ${colButtonPrimary};border-radius:${borderStrong};color:${colButtonPrimary};margin:0 ${margin} ${margin} ${margin};padding:0 ${padding};font-weight:bold;cursor:pointer;`;
+    const cssContent = "dcm-css-summ-content";
+    const styleContent = `border:0 none transparent;margin:${borderStrong} 0;padding:0;display:grid;row-gap:0;grid-template-columns:auto auto;`;
+    const cssContentDivTitle = "dcm-css-summ-content-title";
+    const styleContentDivTitle = `border:0 none transparent;margin:0;padding:0;font-size:medium;font-weight:bold;font-style:normal;`;
+    const cssContentDivEntry = "dcm-css-summ-content-entry";
+    const styleContentDivEntry = `border:0 none transparent;margin:0;padding:0 ${paddingStrong};font-size:smaller;font-weight:normal;font-style:normal;`;
+    // CSS collections
+    const arrStylesAnalysis = new Map([
+        [cssUnsupp, styleUnsupp],
+        [cssMaybe, styleMaybe],
+        [cssTransition, styleTransition],
     ]);
-    const stylesSummaryBox = new Map([
-    [cssContainer, styleContainer],
-    [cssTitle, styleTitle],
-    [cssTitleDiv, styleTitleDiv],
-    [cssTitleButton, styleTitleButton],
-    [cssContent, styleContent],
-    [cssContentDiv, styleContentDiv],
+    const arrStylesSummaryBox = new Map([
+        [cssContainer, styleContainer],
+        [cssTitle, styleTitle],
+        [cssTitleDiv, styleTitleDiv],
+        [cssTitleButton, styleTitleButton],
+        [cssContent, styleContent],
+        [cssContentDivEntry, styleContentDivEntry],
+        [cssContentDivTitle,styleContentDivTitle]
     ]);
+    // Application functions
     const Func = {
-    getPageRoot: function(referUrl) {
-    //let pageRoot= $("#content");
-    let pageRoot = $("#wysiwygTextarea_ifr").prop("contentDocument");
-        return pageRoot;
-    },
-        createCss: function(startPoint) {
-        if (startPoint) {
-        startPoint.append('<style id="dcm-styleTag"/>');
-            let styleTag = $("#dcm-styleTag");
-            if (styleTag) {
-        stylesSummaryBox.forEach((styleText, cssStyle) => {
-        let styleEntry = "." + cssStyle + " {" + styleText + "}";
-            styleTag.append(styleEntry);
-        });
-        };
-        }
+        getPageRoot: function(referUrl) {
+            let pageRoot = $("#content");
+            if (referUrl == "editpage") {
+                pageRoot = $("#wysiwygTextarea_ifr").prop("contentDocument");
+            }
+            return pageRoot;
         },
-        createSumBox: function(parent, title, version) {
-        let container;
+        createSummBox: function() {
+            let startPoint = $("head");
+            App.createCss(startPoint, idStyleTagSummBox, arrStylesSummaryBox);
+            startPoint = $("body");
+            let summaryBox = Func.drawSummBox(startPoint, appTitle, appVersion);
+            return summaryBox;            
+        },
+        drawSummBox: function(parent, title, version) {
+            let appTitle = `${title}-${version}`;
+            let summaryBox;
             if (parent) {
-        let appTitle = title + "-" + version;
-            container = '<div id="dcm-sum-container" class="dcm-cssContainer">';
-            container += '<div id="dcm-sum-title" class="dcm-cssTitle"><div style="text-align:left">' + appTitle + '</div><div><button id="dcm-btn-start" alt="Start" title="Start Analysis">Start</button><button id="dcm-btn-close" alt="Close" title="Close">X</button></div></div>';
-            container += '<div id="dcm-sum-content" class="dcm-cssContent"></div>';
-            container += '</div>';
-            parent.prepend(container);
-            $("#dcm-btn-start").on("click", function() {
-        let pageRoot = Func.getPageRoot("");
-            if (pageRoot) {
-        Func.analyze(pageRoot);
-            //let ele = $(pageRoot).find("*[data-macro-name^=projectdoc]");
-            //ele.addClass("asys-border-plain asys-border-plain-strong asys-edge-round-strong asys-red-2nd asys-red-2nd-text asys-red-2nd-border");
-            //ele.addClass("dcm-cssUnsupp");
-            //alert(ele.length);
-        }
-        });
-            $("#dcm-btn-close").on("click", function() {
-        Func.close()
-        });
-        }
-        return container;
+                summaryBox = `<div id="${idSummaryBox}" class="${cssContainer}">`;
+                summaryBox += `<div id="${idSummaryTitle}" class="${cssTitle}">`;
+                summaryBox += `<div style="text-align:left">${appTitle}</div>`;
+                summaryBox += `<div><button id="${idButtStart}" alt="Start" title="Start Analysis">Start</button>`
+                summaryBox += `<button id="${idButtClose}" alt="Close" title="Close">X</button></div>`;
+                summaryBox += `</div>`;
+                summaryBox += `<div id="${idSummaryContent}" class="${cssContent}"></div>`;
+                summaryBox += `</div>`;
+                parent.prepend(summaryBox);
+                $(`#${idButtStart}`).on("click", function() {
+                    Func.startAnalyze();
+                });
+                $(`#${idButtClose}`).on("click", function() {
+                    Func.closeSummBox()
+                });
+            }
+            return summaryBox;
         },
         searchMacros: function(macroList, cssClazz, summaryBox, summaryHeader, startPoint) {
-        let found = false;
-            summaryBox.append('<div style="font-size:medium;font-weight:bold;font-style:normal">' + summaryHeader + '</div><div/>');
+            let found = false;
+            summaryBox.append(`<div class="${cssContentDivTitle}">${summaryHeader}</div><div/>`);
             macroList.forEach((macro) => {
-            let macroSelector = $(startPoint).find("*[data-macro-name=" + macro + "]");
-                Func.log(macroSelector);
+                let macroSelector = $(startPoint).find(`*[data-macro-name="${macro}"]`);
+                App.log(macroSelector);
                 let foundMacros = $(macroSelector);
                 if (foundMacros) {
-            Func.log(foundMacros.length, 1);
-                if (foundMacros.length > 0) {
-            found = true;
-                summaryBox.append("<div>" + macro + "</div><div>" + foundMacros.length + "</div>")
-                foundMacros.addClass(cssClazz);
-                foundMacros.attr("title", macro);
-            }
-            }
+                    App.log(foundMacros.length, 1);
+                    if (foundMacros.length > 0) {
+                        found = true;
+                        summaryBox.append(`<div class="${cssContentDivEntry}">${macro}</div><div class="${cssContentDivEntry}">${foundMacros.length}</div>`)
+                        foundMacros.addClass(cssClazz);
+                        foundMacros.attr("title", macro);
+                    }
+                }
             });
             if (!found) {
-        summaryBox.append('<div>-</div><div/>');
-        }
+                summaryBox.append(`<div class="${cssContentDivEntry}">-</div><div/>`);
+            }
         },
+        startAnalyze: function () {
+            App.log(document.location);
+            let startPoint = Func.getPageRoot("");
+            if (startPoint) {
+                let startPointCss = $("head");
+                App.createCss(startPointCss, idStyleTagAnalysis, arrStylesAnalysis);
+                Func.analyze(startPoint);
+            }
+        },         
         analyze: function(startPoint) {
-        try {
-        $("body").css("cursor", "progress");
-            // remove previous analysis
-            let oldContent = $("#dcm-sum-content div");
-            oldContent.remove();
-            // start new analysis
-            // unsupported
-            let summaryBox = $("#dcm-sum-content");
-            let summaryHeader = '<span style="color:#e90f40">Unsupported</span>';
-            Func.searchMacros(macrUnsupp, cssUnsupp, summaryBox, summaryHeader, startPoint);
-            // currently in discussion
-            summaryHeader = '<span style="color:#7bcef6">Maybe</span>';
-            Func.searchMacros(macrMaybe, cssMaybe, summaryBox, summaryHeader, startPoint);
-            // transitioned
-            summaryHeader = '<span style="color:#b0c800">Transitioning</span>';
-            Func.searchMacros(macrTransition, cssTransition, summaryBox, summaryHeader, startPoint);
-        } catch (err) {
-        // ignore
-        } finally {
-        $("body").css("cursor", "default");
+            try {
+                App.cursorOn();
+                // remove previous analysis
+                let oldContent = $(`#${idSummaryContent} div`);
+                oldContent.remove();
+                // start new analysis
+                let summaryBox = $(`#${idSummaryContent}`);
+                // unsupported
+                let summaryHeader = `<span style="color:${colUnsupp}">Unsupported</span>`;
+                Func.searchMacros(macrUnsupp, cssUnsupp, summaryBox, summaryHeader, startPoint);
+                // currently in discussion
+                summaryHeader = `<span style="color:${colMaybe}">Maybe</span>`;
+                Func.searchMacros(macrMaybe, cssMaybe, summaryBox, summaryHeader, startPoint);
+                // transitioned
+                summaryHeader = `<span style="color:${colTransition}">Transitioning</span>`;
+                Func.searchMacros(macrTransition, cssTransition, summaryBox, summaryHeader, startPoint);
+            } catch (err) {
+                // ignore
+            } finally {
+                App.cursorOff();
+            }
+        },       
+        closeSummBox: function() {
+            $(`#${idSummaryBox}`).remove();
+            $(`#${idStyleTagAnalysis}`).remove();
+            $(`#${idStyleTagSummBox}`).remove();
+            App.cursorOff();
         }
+    };
+    // Starting app
+    const App = {
+        start: function() {
+            Func.createSummBox();
+            App.log(document.location);
         },
         log: function(msg, indent) {
-        if (!indent) {
-        indent = 0;
-        }
-        if (window.console) {
-        window.console.log("  ".repeat(indent) + msg);
-        }
+            if (!indent) {
+                indent = 0;
+            }
+            if (window.console) {
+                window.console.log("  ".repeat(indent) + msg);
+            }
         },
-        close: function() {
-        $("#dcm-sum-container").remove();
-            $("#dcm-styleTag").remove();
+        cursorOn: function() {
+            $("body").css("cursor", "progress");
+        },
+        cursorOff: function() {
             $("body").css("cursor", "default");
+        },
+        createCss: function (startPoint, tagId, cssStyles) {
+            if (startPoint) {
+                startPoint.append(`<style id="${tagId}"/>`);
+                let styleTag = $(`#${tagId}`);
+                if (styleTag) {
+                    cssStyles.forEach((styleText, cssStyle) => {
+                        let styleEntry = `.${cssStyle} {${styleText}}`;
+                        styleTag.append(styleEntry);
+                    });
+                }
+                ;
+            }
         }
     };
-    const App = {
-    start: function() {
-    let startPoint = $("head");
-        //let startPoint = Func.getPageRoot("");
-        Func.createCss(startPoint);
-        startPoint = $("body");
-        let container = Func.createSumBox(startPoint, appTitle, appVersion);
-    }
-    };
+    // Init App
     const Init = {
-    start: function() {
-    App.start();
-    }
+        start: function() {
+            App.start();
+        }
     };
     Init.start();
-    })();
+})();
