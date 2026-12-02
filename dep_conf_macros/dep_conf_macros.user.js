@@ -54,7 +54,7 @@
     const valMargin = "2px";
     const valMarginStrong = "5px";
     const valBorder = "2px";
-    const valBorderStrong = "3px";
+    const valBorderStrong = "5px";
     // Confluence macros
     const macrUnsupp = ["attachment-table", "csv", "gallery", "unmigrated-wiki-markup", "search", "spaces", "loremipsum", "projectdoc-story-points", "projectdoc-story-relevance", "projectdoc-story-status", "projectdoc-actor-type", "projectdoc-communication-type", "projectdoc-feature-importance", "projectdoc-issue-severity", "projectdoc-issue-status", "projectdoc-project-constraint-type", "projectdoc-project-vision-type", "projectdoc-quality-scenario-type", "projectdoc-technical-debt-quality", "projectdoc-use-case-level", "projectdoc-user-character-type", "projectdoc-user-type", "vbcp-enterprise-process-net-macro", "workflow-reporter", "html", "html-include", "rss", "rss-include", "um-rule-blue", "um-iframe", "um-css-style", "link-to", "child-counter", "incoming-links", "orphaned-links", "outgoing-links", "undefined-links", "link-window", "projectdoc-stakeholder-rating-macro", "projectdoc-hide", "projectdoc-display-all-properties-macro", "projectdoc-display-all-space-properties-macro", "projectdoc-display-space-attribute-macro", "projectdoc-index-entries-table-macro", "projectdoc-tag-list-macro", "projectdoc-action-button-macro", "projectdoc-attachment-link-macro", "projectdoc-box-deprecated", "projectdoc-box-fault", "projectdoc-box-feedback", "projectdoc-box-generic", "projectdoc-box-pending", "projectdoc-box-question", "projectdoc-box-references", "projectdoc-box-version", "projectdoc-changelog-macro", "projectdoc-complexity", "projectdoc-count-macro", "projectdoc-even-rating-macro", "projectdoc-hml-rating", "projectdoc-level-macro", "projectdoc-priority", "projectdoc-property-display-as-list-macro", "projectdoc-random-static-transclusion-macro", "projectdoc-table-set-macro", "projectdoc-transclusion-property-display-as-link-macro", "projectdoc-transclusion-text-macro", "excerpt-includeplus", "ai-table", "spreadsheet-body-table", "spreadsheet-include", "spreadsheet-table", ];
     const macrMaybe = ["portfolio-for-jira-plan", "jql-table", "json-table", "table-plus", "gadget", "viewdoc", "viewppt", "vbcp-macro-enterprise", "add-page", "add-page-form", "link-page", "projectdoc-hide-from-anonymous-user-macro", "projectdoc-definition-list-macro", "projectdoc-aside-panel-macro", "projectdoc-box-example", "projectdoc-box-info", "projectdoc-box-tip", "projectdoc-box-warning", "projectdoc-code-block-placeholder-macro", "projectdoc-content-marker", "projectdoc-create-one-document-macro", "projectdoc-display-template-list", "projectdoc-dynamic-document-link-macro", "projectdoc-in-document-link-macro", "projectdoc-layout-element-macro", "projectdoc-page-include-macro", "projectdoc-physical-children-macro", "projectdoc-properties-supplier-from-documents-macro", "projectdoc-properties-supplier-macro", "projectdoc-properties-supply-by-attachment-macro", "projectdoc-quote", "projectdoc-space-list-macro", "projectdoc-space-property-display-macro", "projectdoc-steps-macro", "projectdoc-tour-by-property-macro", "projectdoc-transclusion-macro", "projectdoc-section", "projectdoc-transclude-documents-macro", "projectdoc-transclusion-ancestor-property-macro", "projectdoc-transclusion-properties-display", "projectdoc-transclusion-property-display-as-image-macro", "projectdoc-transclusion-property-display-ref", "projectdoc-transclusion-property-display-ref-concat", "projectdoc-transclusion-ref-macro", "includeplus", "sv-pagetree", "table-chart", "table-filter", "csv-table", "json-from-table", "pivot-table", "table-excerpt", "table-excerpt-include", "table-joiner", ];
@@ -116,7 +116,7 @@
         },
         createSummBox: function() {
             let startPoint = $("head");
-            App.createCss(startPoint, idStyleTagSummBox, arrStylesSummaryBox);
+            App.createCss(startPoint, idStyleTagSummBox, arrStylesSummaryBox, true);
             startPoint = $("body");
             let summaryBox = Func.drawSummBox(startPoint, appTitle, appVersion);
             return summaryBox;
@@ -130,7 +130,7 @@
                 summaryBox += `<div style="text-align:left">${appTitle}</div>`;
                 summaryBox += `<div>`
                 summaryBox += `<button id="${idButtStart}" alt="Start" title="Start Analysis">Start</button>`
-                summaryBox += `<button id="${idButtSize}" alt="Expand/Shrink" title="Expand&Shrink">${App.btnCaptShrink}</button>`;
+                summaryBox += `<button id="${idButtSize}" alt="Expand/Shrink" title="Expand&Shrink">S</button>`;
                 summaryBox += `<button id="${idButtClose}" alt="Close" title="Close">X</button>`;
                 summaryBox += `</div>`;
                 summaryBox += `</div>`;
@@ -141,7 +141,7 @@
                     Func.startAnalyze();
                 });
                 $(`#${idButtSize}`).on("click", function() {
-                    App.toggleExpand($(`#${idButtSize}`), $(`#${idSummaryBox}`));
+                    App.toggleExpand($(`#${idButtSize}`), $(`#${idSummaryBox}`), $(`#${idSummaryContent}`), 'grid');
                 });
                 $(`#${idButtClose}`).on("click", function() {
                     Func.closeSummBox()
@@ -149,7 +149,63 @@
             }
             return summaryBox;
         },
-        searchMacros: function(macroList, cssClazz, summaryBox, summaryHeader, startPoint) {
+        startAnalyze: function() {
+            let startPoint = Func.getPageRoot("");
+            let startPointCss = $("head");
+            let isEditMode = false;
+            if (startPoint && startPointCss) {
+                Func.analyze(startPoint, startPointCss, isEditMode);
+            }
+        },
+        analyze: function(startPoint, startPointCss, isEditMode) {
+            try {
+                App.cursorOn();
+
+                // remove previous analysis
+                let oldContentStyle = $(`#${idStyleTagAnalysis}`);
+                if (oldContentStyle) {
+                    oldContentStyle.remove();
+                }
+
+                // start new analysis
+                let startPointId = startPoint.attr('id');
+                let arrStylesDynamic = new Map();
+                macrUnsupp.forEach((macro) => {
+                    arrStylesDynamic.set(`#${startPointId} *[data-macro-name="${macro}"]`, styleUnsupp);
+                });
+                macrMaybe.forEach((macro) => {
+                    arrStylesDynamic.set(`#${startPointId} *[data-macro-name="${macro}"]`, styleMaybe);
+                });
+                macrTransition.forEach((macro) => {
+                    arrStylesDynamic.set(`#${startPointId} *[data-macro-name="${macro}"]`, styleTransition);
+                });
+                App.createCss(startPointCss, idStyleTagAnalysis, arrStylesDynamic, false);
+
+                // remove previous analysis
+                let oldContentSummBox = $(`#${idSummaryContent} div`);
+                if (oldContentSummBox) {
+                    oldContentSummBox.remove();
+                }
+                // start new analysis
+                let summaryBox = $(`#${idSummaryContent}`);
+                // unsupported
+                let summaryHeader = `<span style="color:${colUnsupp}">Unsupported</span>`;
+                Func.searchMacros(macrUnsupp, summaryBox, summaryHeader, startPoint, isEditMode);
+                // currently in discussion
+                summaryHeader = `<span style="color:${colMaybe}">Maybe</span>`;
+                Func.searchMacros(macrMaybe, summaryBox, summaryHeader, startPoint, isEditMode);
+                // transitioned
+                summaryHeader = `<span style="color:${colTransition}">Transitioning</span>`;
+                Func.searchMacros(macrTransition, summaryBox, summaryHeader, startPoint, isEditMode);
+
+            } catch (err) {
+                alert(err);
+            } finally {
+                App.cursorOff();
+            }
+
+        },
+        searchMacros: function(macroList, summaryBox, summaryHeader, startPoint, isEditMode) {
             let found = false;
             summaryBox.append(`<div class="${cssContentDivTitle}">${summaryHeader}</div><div/>`);
             macroList.forEach((macro) => {
@@ -161,8 +217,9 @@
                     if (foundMacros.length > 0) {
                         found = true;
                         summaryBox.append(`<div class="${cssContentDivEntry}">${macro}</div><div class="${cssContentDivEntry}">${foundMacros.length}</div>`)
-                        foundMacros.addClass(cssClazz);
-                        foundMacros.attr("title", macro);
+                        if (!isEditMode) {
+                            foundMacros.attr("title", macro);
+                        }
                     }
                 }
             });
@@ -170,16 +227,16 @@
                 summaryBox.append(`<div class="${cssContentDivEntry}">-</div><div/>`);
             }
         },
-        startAnalyze: function() {
+        startAnalyzeOld: function() {
             App.log(document.location);
             let startPoint = Func.getPageRoot("");
             if (startPoint) {
                 let startPointCss = $("head");
-                App.createCss(startPointCss, idStyleTagAnalysis, arrStylesAnalysis);
+                App.createCss(startPointCss, idStyleTagAnalysis, arrStylesAnalysis, true);
                 Func.analyze(startPoint);
             }
         },
-        analyze: function(startPoint) {
+        analyzeOld: function(startPoint) {
             try {
                 App.cursorOn();
                 // remove previous analysis
@@ -202,6 +259,27 @@
                 App.cursorOff();
             }
         },
+        searchMacrosOld: function(macroList, cssClazz, summaryBox, summaryHeader, startPoint) {
+            let found = false;
+            summaryBox.append(`<div class="${cssContentDivTitle}">${summaryHeader}</div><div/>`);
+            macroList.forEach((macro) => {
+                let macroSelector = $(startPoint).find(`*[data-macro-name="${macro}"]`);
+                App.log(macroSelector);
+                let foundMacros = $(macroSelector);
+                if (foundMacros) {
+                    App.log(foundMacros.length, 1);
+                    if (foundMacros.length > 0) {
+                        found = true;
+                        summaryBox.append(`<div class="${cssContentDivEntry}">${macro}</div><div class="${cssContentDivEntry}">${foundMacros.length}</div>`)
+                        foundMacros.addClass(cssClazz);
+                        foundMacros.attr("title", macro);
+                    }
+                }
+            });
+            if (!found) {
+                summaryBox.append(`<div class="${cssContentDivEntry}">-</div><div/>`);
+            }
+        },
         closeSummBox: function() {
             $(`#${idSummaryBox}`).remove();
             $(`#${idStyleTagAnalysis}`).remove();
@@ -214,9 +292,11 @@
         btnCaptExpand: 'E',
         expandMaxHeight: '30px',
         expandHeight: '30px',
+        expandDisplay: 'none',
         btnCaptShrink: 'S',
         shrinkMaxHeight: '95%',
         shrinkHeight: 'auto',
+        shrinkDisplay: 'inline',
         start: function() {
             Func.createSummBox();
             App.log(document.location);
@@ -235,36 +315,43 @@
         cursorOff: function() {
             $("body").css("cursor", "default");
         },
-        toggleExpand: function(btnPressed, target) {
+        toggleExpand: function(btnPressed, target, targetChild, targetChildShrinkDisplay) {
             try {
                 if (btnPressed && target) {
                     let newMaxHeight;
                     let newHeight;
                     let newCaption;
+                    let newDisplay;
                     if (btnPressed.text() === App.btnCaptExpand) {
                         newCaption = App.btnCaptShrink;
                         newMaxHeight = App.shrinkMaxHeight;
                         newHeight = App.shrinkHeight;
+                        newDisplay = targetChildShrinkDisplay;
                     } else {
                         newCaption = App.btnCaptExpand;
                         newMaxHeight = App.expandMaxHeight;
                         newHeight = App.expandHeight;
+                        newDisplay = App.expandDisplay;
                     }
                     target.css('max-height', newMaxHeight);
                     target.height(newHeight);
+                    if (targetChild) {
+                        targetChild.css('display', newDisplay);
+                    }
                     btnPressed.text(newCaption);
                 }
             } catch (exc) {
                 // ignore
             }
         },
-        createCss: function(startPoint, tagId, cssStyles) {
+        createCss: function(startPoint, tagId, cssStyles, isCssClazz) {
             if (startPoint) {
                 startPoint.append(`<style id="${tagId}"/>`);
                 let styleTag = $(`#${tagId}`);
                 if (styleTag) {
+                    let stylePrefix = isCssClazz ? '.' : '';
                     cssStyles.forEach((styleText, cssStyle) => {
-                        let styleEntry = `.${cssStyle} {${styleText}}`;
+                        let styleEntry = `${stylePrefix}${cssStyle} {${styleText}}`;
                         styleTag.append(styleEntry);
                     });
                 };
