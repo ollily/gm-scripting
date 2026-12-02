@@ -19,7 +19,7 @@
 // @icon            https://cdn.jsdelivr.net/gh/ollily/gm-scripting/dep_conf_macros/resource/logo.png
 // @namespace       http://coding.glowa-net.com
 // @run-at          document-end
-// @version         0.05.001
+// @version         9.99.999
 // @require         https://releases.jquery.com/git/jquery-3.x-git.slim.min.js
 // @include         /^https://.*\..*/spaces/.+$/
 // @include         /^https://.*\..*/pages/resumedraft\.action.+$/
@@ -49,46 +49,47 @@
     const colTextNormal = "#000000";
     const colTextInvert = "#F5F5F5";
     const colButtonPrimary = "#657200";
-    const padding = "2px";
-    const paddingStrong = "5px";
-    const margin = "2px";
-    const marginStrong = "5px";
-    const border = "2px";
-    const borderStrong = "3px";
+    const valPadding = "2px";
+    const valPaddingStrong = "5px";
+    const valMargin = "2px";
+    const valMarginStrong = "5px";
+    const valBorder = "2px";
+    const valBorderStrong = "3px";
     // Confluence macros
     const macrUnsupp = ["attachment-table", "csv", "gallery", "unmigrated-wiki-markup", "search", "spaces", "loremipsum", "projectdoc-story-points", "projectdoc-story-relevance", "projectdoc-story-status", "projectdoc-actor-type", "projectdoc-communication-type", "projectdoc-feature-importance", "projectdoc-issue-severity", "projectdoc-issue-status", "projectdoc-project-constraint-type", "projectdoc-project-vision-type", "projectdoc-quality-scenario-type", "projectdoc-technical-debt-quality", "projectdoc-use-case-level", "projectdoc-user-character-type", "projectdoc-user-type", "vbcp-enterprise-process-net-macro", "workflow-reporter", "html", "html-include", "rss", "rss-include", "um-rule-blue", "um-iframe", "um-css-style", "link-to", "child-counter", "incoming-links", "orphaned-links", "outgoing-links", "undefined-links", "link-window", "projectdoc-stakeholder-rating-macro", "projectdoc-hide", "projectdoc-display-all-properties-macro", "projectdoc-display-all-space-properties-macro", "projectdoc-display-space-attribute-macro", "projectdoc-index-entries-table-macro", "projectdoc-tag-list-macro", "projectdoc-action-button-macro", "projectdoc-attachment-link-macro", "projectdoc-box-deprecated", "projectdoc-box-fault", "projectdoc-box-feedback", "projectdoc-box-generic", "projectdoc-box-pending", "projectdoc-box-question", "projectdoc-box-references", "projectdoc-box-version", "projectdoc-changelog-macro", "projectdoc-complexity", "projectdoc-count-macro", "projectdoc-even-rating-macro", "projectdoc-hml-rating", "projectdoc-level-macro", "projectdoc-priority", "projectdoc-property-display-as-list-macro", "projectdoc-random-static-transclusion-macro", "projectdoc-table-set-macro", "projectdoc-transclusion-property-display-as-link-macro", "projectdoc-transclusion-text-macro", "excerpt-includeplus", "ai-table", "spreadsheet-body-table", "spreadsheet-include", "spreadsheet-table", ];
     const macrMaybe = ["portfolio-for-jira-plan", "jql-table", "json-table", "table-plus", "gadget", "viewdoc", "viewppt", "vbcp-macro-enterprise", "add-page", "add-page-form", "link-page", "projectdoc-hide-from-anonymous-user-macro", "projectdoc-definition-list-macro", "projectdoc-aside-panel-macro", "projectdoc-box-example", "projectdoc-box-info", "projectdoc-box-tip", "projectdoc-box-warning", "projectdoc-code-block-placeholder-macro", "projectdoc-content-marker", "projectdoc-create-one-document-macro", "projectdoc-display-template-list", "projectdoc-dynamic-document-link-macro", "projectdoc-in-document-link-macro", "projectdoc-layout-element-macro", "projectdoc-page-include-macro", "projectdoc-physical-children-macro", "projectdoc-properties-supplier-from-documents-macro", "projectdoc-properties-supplier-macro", "projectdoc-properties-supply-by-attachment-macro", "projectdoc-quote", "projectdoc-space-list-macro", "projectdoc-space-property-display-macro", "projectdoc-steps-macro", "projectdoc-tour-by-property-macro", "projectdoc-transclusion-macro", "projectdoc-section", "projectdoc-transclude-documents-macro", "projectdoc-transclusion-ancestor-property-macro", "projectdoc-transclusion-properties-display", "projectdoc-transclusion-property-display-as-image-macro", "projectdoc-transclusion-property-display-ref", "projectdoc-transclusion-property-display-ref-concat", "projectdoc-transclusion-ref-macro", "includeplus", "sv-pagetree", "table-chart", "table-filter", "csv-table", "json-from-table", "pivot-table", "table-excerpt", "table-excerpt-include", "table-joiner", ];
     const macrTransition = ["create-from-template", "projectdoc-hide-from-reader-macro", "projectdoc-table-merger-macro", "projectdoc-box-caution", "projectdoc-box-note", "projectdoc-display-list", "projectdoc-display-table", "projectdoc-iteration", "projectdoc-link-external", "projectdoc-link-wiki", "projectdoc-name-list", "projectdoc-primary-page-property-display-macro", "projectdoc-properties-marker", "projectdoc-quote-external", "projectdoc-tour-macro", "projectdoc-transclusion-parent-property", "projectdoc-transclusion-property-display", "scroll-exportbutton", ];
     // Marking macros CSS
     const cssUnsupp = "dcm-css-unsupp";
-    const styleUnsupp = `border:${borderStrong} solid ${colUnsupp} !important;background-color: ${colUnsupp} !important;border-radius: ${borderStrong}; display: block !important; visibility: visible !important;`;
+    const styleUnsupp = `border:${valBorderStrong} solid ${colUnsupp} !important;background-color: ${colUnsupp} !important;border-radius: ${valBorderStrong}; display: block !important; visibility: visible !important;`;
     const cssMaybe = "dcm-css-maybe";
-    const styleMaybe = `border:${borderStrong} solid ${colMaybe} !important;background-color: ${colMaybe} !important;border-radius: ${borderStrong}; display: block !important; visibility: visible !important;`;
+    const styleMaybe = `border:${valBorderStrong} solid ${colMaybe} !important;background-color: ${colMaybe} !important;border-radius: ${valBorderStrong}; display: block !important; visibility: visible !important;`;
     const cssTransition = "dcm-css-transition";
-    const styleTransition = `border:${borderStrong} solid ${colTransition} !important;background-color: ${colTransition} !important;border-radius: ${borderStrong}; display: block !important; visibility: visible !important;`;
+    const styleTransition = `border:${valBorderStrong} solid ${colTransition} !important;background-color: ${colTransition} !important;border-radius: ${valBorderStrong}; display: block !important; visibility: visible !important;`;
     // HTML tags id
     const idSummaryBox = "dcm-id-summ-container";
     const idSummaryContent = "dcm-id-summ-content";
     const idSummaryTitle = "dcm-id-summ-title";
     const idButtStart = "dcm-id-summ-btn-start";
+    const idButtSize = "dcm-id-summ-btn-size";
     const idButtClose = "dcm-id-summ-btn-close";
     const idStyleTagAnalysis = "dcm-id-styletag-analysis";
     const idStyleTagSummBox = "dcm-id-styletag-summbox";
     // Controlbox CSS
     const cssContainer = "dcm-css-summ-container";
-    const styleContainer = `position:fixed;right:200px;bottom:35px;min-width:100px;max-width:50%;min-height:20px;max-height:95%;border:2px solid ${colBorderPrimary};border-radius:${borderStrong};padding:0;margin:0 ${marginStrong} ${marginStrong} 0;background-color:${colBackgroundPrimary};color:${colTextNormal};display:grid;grid-template-columns:auto;visibility:visible;z-index:65536;`;
+    const styleContainer = `position:fixed;right:200px;bottom:35px;min-width:100px;max-width:50%;min-height:30px;max-height:95%;border:${valBorder} solid ${colBorderPrimary};border-radius:${valBorderStrong};padding:0;margin:0 ${valMarginStrong} ${valMarginStrong} 0;background-color:${colBackgroundPrimary};color:${colTextNormal};display:grid;grid-template-columns:auto;visibility:visible;z-index:65536;`;
     const cssTitle = "dcm-css-summ-title";
-    const styleTitle = `border:0 none transparent;margin:0;padding:${padding} 0 0 0;font-weight:bold;color:${colTextInvert};background-color:${colBorderPrimary};display:grid;row-gap:0;grid-template-columns:auto auto;`;
+    const styleTitle = `border:0 none transparent;margin:0;padding:${valPadding} 0 0 0;font-weight:bold;color:${colTextInvert};background-color:${colBorderPrimary};display:grid;row-gap:0;grid-template-columns:auto auto auto;`;
     const cssTitleDiv = "dcm-css-summ-title div";
-    const styleTitleDiv = `border:0 none transparent;margin:0;padding:0 0 0 ${padding};text-align:right;`;
+    const styleTitleDiv = `border:0 none transparent;margin:0;padding:0 0 0 ${valPadding};text-align:right;`;
     const cssTitleButton = "dcm-css-summ-title button";
-    const styleTitleButton = `border:${border} solid ${colButtonPrimary};border-radius:${borderStrong};color:${colButtonPrimary};margin:0 ${margin} ${margin} ${margin};padding:0 ${padding};font-weight:bold;cursor:pointer;`;
+    const styleTitleButton = `border:${valBorder} solid ${colButtonPrimary};border-radius:${valBorderStrong};color:${colButtonPrimary};margin:0 0 0 ${valMargin};padding:${valPadding} ${valPaddingStrong};font-weight:bold;cursor:pointer;`;
     const cssContent = "dcm-css-summ-content";
-    const styleContent = `border:0 none transparent;margin:${borderStrong} 0;padding:0;display:grid;row-gap:0;grid-template-columns:auto auto;`;
+    const styleContent = `border:0 none transparent;margin:${valBorderStrong} 0;padding:0;display:grid;row-gap:0;grid-template-columns:auto auto;`;
     const cssContentDivTitle = "dcm-css-summ-content-title";
-    const styleContentDivTitle = `border:0 none transparent;margin:0;padding:0;font-size:medium;font-weight:bold;font-style:normal;`;
+    const styleContentDivTitle = `border:0 none transparent;margin:0;padding:0 ${valPaddingStrong};font-size:medium;font-weight:bold;font-style:normal;`;
     const cssContentDivEntry = "dcm-css-summ-content-entry";
-    const styleContentDivEntry = `border:0 none transparent;margin:0;padding:0 ${paddingStrong};font-size:smaller;font-weight:normal;font-style:normal;`;
+    const styleContentDivEntry = `border:0 none transparent;margin:0;padding:0 ${valPaddingStrong};font-size:smaller;font-weight:normal;font-style:normal;`;
     // CSS collections
     const arrStylesAnalysis = new Map([
         [cssUnsupp, styleUnsupp],
@@ -102,7 +103,7 @@
         [cssTitleButton, styleTitleButton],
         [cssContent, styleContent],
         [cssContentDivEntry, styleContentDivEntry],
-        [cssContentDivTitle,styleContentDivTitle]
+        [cssContentDivTitle, styleContentDivTitle]
     ]);
     // Application functions
     const Func = {
@@ -118,7 +119,7 @@
             App.createCss(startPoint, idStyleTagSummBox, arrStylesSummaryBox);
             startPoint = $("body");
             let summaryBox = Func.drawSummBox(startPoint, appTitle, appVersion);
-            return summaryBox;            
+            return summaryBox;
         },
         drawSummBox: function(parent, title, version) {
             let appTitle = `${title}-${version}`;
@@ -127,14 +128,20 @@
                 summaryBox = `<div id="${idSummaryBox}" class="${cssContainer}">`;
                 summaryBox += `<div id="${idSummaryTitle}" class="${cssTitle}">`;
                 summaryBox += `<div style="text-align:left">${appTitle}</div>`;
-                summaryBox += `<div><button id="${idButtStart}" alt="Start" title="Start Analysis">Start</button>`
-                summaryBox += `<button id="${idButtClose}" alt="Close" title="Close">X</button></div>`;
+                summaryBox += `<div>`
+                summaryBox += `<button id="${idButtStart}" alt="Start" title="Start Analysis">Start</button>`
+                summaryBox += `<button id="${idButtSize}" alt="Expand/Shrink" title="Expand&Shrink">${App.btnCaptShrink}</button>`;
+                summaryBox += `<button id="${idButtClose}" alt="Close" title="Close">X</button>`;
+                summaryBox += `</div>`;
                 summaryBox += `</div>`;
                 summaryBox += `<div id="${idSummaryContent}" class="${cssContent}"></div>`;
                 summaryBox += `</div>`;
                 parent.prepend(summaryBox);
                 $(`#${idButtStart}`).on("click", function() {
                     Func.startAnalyze();
+                });
+                $(`#${idButtSize}`).on("click", function() {
+                    App.toggleExpand($(`#${idButtSize}`), $(`#${idSummaryBox}`));
                 });
                 $(`#${idButtClose}`).on("click", function() {
                     Func.closeSummBox()
@@ -163,7 +170,7 @@
                 summaryBox.append(`<div class="${cssContentDivEntry}">-</div><div/>`);
             }
         },
-        startAnalyze: function () {
+        startAnalyze: function() {
             App.log(document.location);
             let startPoint = Func.getPageRoot("");
             if (startPoint) {
@@ -171,7 +178,7 @@
                 App.createCss(startPointCss, idStyleTagAnalysis, arrStylesAnalysis);
                 Func.analyze(startPoint);
             }
-        },         
+        },
         analyze: function(startPoint) {
             try {
                 App.cursorOn();
@@ -194,7 +201,7 @@
             } finally {
                 App.cursorOff();
             }
-        },       
+        },
         closeSummBox: function() {
             $(`#${idSummaryBox}`).remove();
             $(`#${idStyleTagAnalysis}`).remove();
@@ -204,6 +211,12 @@
     };
     // Starting app
     const App = {
+        btnCaptExpand: 'E',
+        expandMaxHeight: '30px',
+        expandHeight: '30px',
+        btnCaptShrink: 'S',
+        shrinkMaxHeight: '95%',
+        shrinkHeight: 'auto',
         start: function() {
             Func.createSummBox();
             App.log(document.location);
@@ -222,7 +235,30 @@
         cursorOff: function() {
             $("body").css("cursor", "default");
         },
-        createCss: function (startPoint, tagId, cssStyles) {
+        toggleExpand: function(btnPressed, target) {
+            try {
+                if (btnPressed && target) {
+                    let newMaxHeight;
+                    let newHeight;
+                    let newCaption;
+                    if (btnPressed.text() === App.btnCaptExpand) {
+                        newCaption = App.btnCaptShrink;
+                        newMaxHeight = App.shrinkMaxHeight;
+                        newHeight = App.shrinkHeight;
+                    } else {
+                        newCaption = App.btnCaptExpand;
+                        newMaxHeight = App.expandMaxHeight;
+                        newHeight = App.expandHeight;
+                    }
+                    target.css('max-height', newMaxHeight);
+                    target.height(newHeight);
+                    btnPressed.text(newCaption);
+                }
+            } catch (exc) {
+                // ignore
+            }
+        },
+        createCss: function(startPoint, tagId, cssStyles) {
             if (startPoint) {
                 startPoint.append(`<style id="${tagId}"/>`);
                 let styleTag = $(`#${tagId}`);
@@ -231,8 +267,7 @@
                         let styleEntry = `.${cssStyle} {${styleText}}`;
                         styleTag.append(styleEntry);
                     });
-                }
-                ;
+                };
             }
         }
     };
