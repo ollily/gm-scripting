@@ -18,7 +18,7 @@
 // @source          https://github.com/ollily/gm-scripting/dep_conf_macros/dep_conf_macros.user.js
 // @icon            https://cdn.jsdelivr.net/gh/ollily/gm-scripting/dep_conf_macros/resource/logo.png
 // @namespace       http://coding.glowa-net.com
-// @run-at          document-end
+// @run-at          document-idle
 // @version         9.99.999
 // @require         https://releases.jquery.com/git/jquery-3.x-git.slim.min.js
 // @include         /^https://.*\..*/spaces/.+$/
@@ -34,6 +34,7 @@
  0.02.002: Macrolist updated (24.11.26)
  0.03.001: Analyze editable content
  0.05.001: Rewrite macro tagging
+ 0.06.001: Rewrite macro tagging in edit mode
  */
 
 (function() {
@@ -41,11 +42,11 @@
     const appTitle = 'DCM';
     const appVersion = '9.99.999';
     // Colors
-    const colUnsupp = "#e90f40";
-    const colMaybe = "#7bcef6";
-    const colTransition = "#b0c800";
+    const colUnsupp = "#C903B1"; // "#e90f40";
+    const colMaybe = "#FF681D"; // "#7bcef6";
+    const colTransition = "#3AD204"; // "#b0c800";
     const colBorderPrimary = "#0068a9";
-    const colBackgroundPrimary = "hsl(203, 100%, 96%)";
+    const colBackgroundPrimary = "#F8F8F8"; // "hsl(203,100%,96%)";
     const colTextNormal = "#000000";
     const colTextInvert = "#F5F5F5";
     const colButtonPrimary = "#657200";
@@ -77,7 +78,7 @@
     const idStyleTagSummBox = "dcm-id-styletag-summbox";
     // Controlbox CSS
     const cssContainer = "dcm-css-summ-container";
-    const styleContainer = `position:fixed;right:200px;bottom:35px;min-width:100px;max-width:50%;min-height:30px;max-height:95%;border:${valBorder} solid ${colBorderPrimary};border-radius:${valBorderStrong};padding:0;margin:0 ${valMarginStrong} ${valMarginStrong} 0;background-color:${colBackgroundPrimary};color:${colTextNormal};display:grid;grid-template-columns:auto;visibility:visible;z-index:65536;`;
+    const styleContainer = `position:fixed;right:200px;bottom:35px;min-width:100px;max-width:50%;min-height:30px;max-height:95%;border:${valBorder} solid ${colBorderPrimary};border-radius:${valBorderStrong};padding:0;margin:0 ${valMarginStrong} ${valMarginStrong} 0;background-color:${colBackgroundPrimary};color:${colTextNormal};display:grid;grid-template-columns:auto;visibility:visible;z-index:65536;font-family:"Droid Sans","Lucida Sans",Arial,sans-serif;`;
     const cssTitle = "dcm-css-summ-title";
     const styleTitle = `border:0 none transparent;margin:0;padding:${valPadding} 0 0 0;font-weight:bold;color:${colTextInvert};background-color:${colBorderPrimary};display:grid;row-gap:0;grid-template-columns:auto auto auto;`;
     const cssTitleDiv = "dcm-css-summ-title div";
@@ -150,6 +151,7 @@
             return summaryBox;
         },
         startAnalyze: function() {
+            App.log('DCM: Analyze URL: ' + document.location);
             let startPoint = Func.getPageRoot("");
             let startPointCss = $("head");
             let isEditMode = false;
@@ -210,10 +212,9 @@
             summaryBox.append(`<div class="${cssContentDivTitle}">${summaryHeader}</div><div/>`);
             macroList.forEach((macro) => {
                 let macroSelector = $(startPoint).find(`*[data-macro-name="${macro}"]`);
-                App.log(macroSelector);
                 let foundMacros = $(macroSelector);
                 if (foundMacros) {
-                    App.log(foundMacros.length, 1);
+                    App.log(`DCM: ${macro}: ${foundMacros.length}`, (foundMacros.length < 1 ? 5 : 0));
                     if (foundMacros.length > 0) {
                         found = true;
                         summaryBox.append(`<div class="${cssContentDivEntry}">${macro}</div><div class="${cssContentDivEntry}">${foundMacros.length}</div>`)
@@ -228,7 +229,7 @@
             }
         },
         startAnalyzeOld: function() {
-            App.log(document.location);
+            App.log('DCM: Analyze URL: ' + document.location);
             let startPoint = Func.getPageRoot("");
             if (startPoint) {
                 let startPointCss = $("head");
@@ -264,10 +265,9 @@
             summaryBox.append(`<div class="${cssContentDivTitle}">${summaryHeader}</div><div/>`);
             macroList.forEach((macro) => {
                 let macroSelector = $(startPoint).find(`*[data-macro-name="${macro}"]`);
-                App.log(macroSelector);
                 let foundMacros = $(macroSelector);
                 if (foundMacros) {
-                    App.log(foundMacros.length, 1);
+                    App.log(`DCM: ${macro}: ${foundMacros.length}`, (foundMacros.length < 1 ? 5 : 0));
                     if (foundMacros.length > 0) {
                         found = true;
                         summaryBox.append(`<div class="${cssContentDivEntry}">${macro}</div><div class="${cssContentDivEntry}">${foundMacros.length}</div>`)
@@ -298,8 +298,8 @@
         shrinkHeight: 'auto',
         shrinkDisplay: 'inline',
         start: function() {
+            App.log('DCM: Init URL: '+document.location);
             Func.createSummBox();
-            App.log(document.location);
         },
         log: function(msg, indent) {
             if (!indent) {
