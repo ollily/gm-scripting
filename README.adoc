@@ -384,17 +384,16 @@ image:{pj_ps_release_url}&filter=dcm*[Latest Release]
 
 === Usage
 The script provides a small empty popup at the bottom of your browser window. By clicking on 'Start' the analysis starts and scans your confluence page.
-It identifies the used macros, which are not available in the Confluence cloud anymore. You get an overview divided in three categories^*^:
+It identifies the used macros, which are not available in the Confluence cloud anymore. You get an overview divided in three categories^1)^:
 
-- Unsupported -> These macros are not available in Confluence Cloud and there is **no** replacement for these macros
-- Mabe^**^ -> These macros are not available in Confluence Cloud, but it may be possible to resolve the issue by replacing them with a standard macro or another 3rd party macro (add-on).
-- Transitioned^**^ -> These macros are not available in the Confluence Cloud, but there is already existing a custom solution to replace the macros
+**- Unsupported** -> These macros are not available in Confluence Cloud and there is **no** replacement for these macros. +
+**- Maybe**^2)^ -> These macros are not available in Confluence Cloud, but it may be possible to replace them with a standard or a 3rd party macro (add-on). +
+**- Transitioned**^2)^ -> These macros are not available in Confluence Cloud, but there is already a custom solution existing to replace the macros.
 
-^\*^ Macros which are (natively) existing in the Confluence Cloud are not listed. +
-^**^ This is focussed on the confluence instances, I'm responsibel for. You may customize the list of macros in future releases.
+^1)^ Macros are not listed, if they are existing in Confluence Cloud, too. +
+^2)^ This is focused on Confluence instances, I'm (_{acc_user}_) responsible for. You may customize the categories of macros in future releases.
 
-**Important Notice**
-Please note that some macros may be hidden from the page viewer. Depending on the macro manufacturer’s implementation, these ‘invisible’ macros
+NOTE: Please note that some macros may be hidden from the page viewer. Depending on the macro manufacturer’s implementation, these ‘invisible’ macros
 may be rendered on the page and marked as invisible (CSS ‘display’ or ‘visibility’ attribute). Sometimes, ‘invisible’ macros are not rendered on the page, meaning the script cannot detect them.
 In this case, switch to edit mode and run the analysis again.
 
