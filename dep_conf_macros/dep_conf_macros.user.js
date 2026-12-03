@@ -37,10 +37,15 @@
  0.06.001: Rewrite macro tagging in edit mode
  */
 
-(function() {
+(function () {
     'use strict';
     const appTitle = 'DCM';
     const appVersion = '9.99.999';
+    // Allowed edit mode
+    const arrEditModeAllowed = [
+        '^http.*?:\/\/.+\..+\/pages\/.+?\.action\?.+$'
+    ];
+
     // Colors
     const colUnsupp = "#C903B1"; // "#e90f40";
     const colMaybe = "#FF681D"; // "#7bcef6";
@@ -57,9 +62,156 @@
     const valBorder = "2px";
     const valBorderStrong = "5px";
     // Confluence macros
-    const macrUnsupp = ["attachment-table", "csv", "gallery", "unmigrated-wiki-markup", "search", "spaces", "loremipsum", "projectdoc-story-points", "projectdoc-story-relevance", "projectdoc-story-status", "projectdoc-actor-type", "projectdoc-communication-type", "projectdoc-feature-importance", "projectdoc-issue-severity", "projectdoc-issue-status", "projectdoc-project-constraint-type", "projectdoc-project-vision-type", "projectdoc-quality-scenario-type", "projectdoc-technical-debt-quality", "projectdoc-use-case-level", "projectdoc-user-character-type", "projectdoc-user-type", "vbcp-enterprise-process-net-macro", "workflow-reporter", "html", "html-include", "rss", "rss-include", "um-rule-blue", "um-iframe", "um-css-style", "link-to", "child-counter", "incoming-links", "orphaned-links", "outgoing-links", "undefined-links", "link-window", "projectdoc-stakeholder-rating-macro", "projectdoc-hide", "projectdoc-display-all-properties-macro", "projectdoc-display-all-space-properties-macro", "projectdoc-display-space-attribute-macro", "projectdoc-index-entries-table-macro", "projectdoc-tag-list-macro", "projectdoc-action-button-macro", "projectdoc-attachment-link-macro", "projectdoc-box-deprecated", "projectdoc-box-fault", "projectdoc-box-feedback", "projectdoc-box-generic", "projectdoc-box-pending", "projectdoc-box-question", "projectdoc-box-references", "projectdoc-box-version", "projectdoc-changelog-macro", "projectdoc-complexity", "projectdoc-count-macro", "projectdoc-even-rating-macro", "projectdoc-hml-rating", "projectdoc-level-macro", "projectdoc-priority", "projectdoc-property-display-as-list-macro", "projectdoc-random-static-transclusion-macro", "projectdoc-table-set-macro", "projectdoc-transclusion-property-display-as-link-macro", "projectdoc-transclusion-text-macro", "excerpt-includeplus", "ai-table", "spreadsheet-body-table", "spreadsheet-include", "spreadsheet-table", ];
-    const macrMaybe = ["portfolio-for-jira-plan", "jql-table", "json-table", "table-plus", "gadget", "viewdoc", "viewppt", "vbcp-macro-enterprise", "add-page", "add-page-form", "link-page", "projectdoc-hide-from-anonymous-user-macro", "projectdoc-definition-list-macro", "projectdoc-aside-panel-macro", "projectdoc-box-example", "projectdoc-box-info", "projectdoc-box-tip", "projectdoc-box-warning", "projectdoc-code-block-placeholder-macro", "projectdoc-content-marker", "projectdoc-create-one-document-macro", "projectdoc-display-template-list", "projectdoc-dynamic-document-link-macro", "projectdoc-in-document-link-macro", "projectdoc-layout-element-macro", "projectdoc-page-include-macro", "projectdoc-physical-children-macro", "projectdoc-properties-supplier-from-documents-macro", "projectdoc-properties-supplier-macro", "projectdoc-properties-supply-by-attachment-macro", "projectdoc-quote", "projectdoc-space-list-macro", "projectdoc-space-property-display-macro", "projectdoc-steps-macro", "projectdoc-tour-by-property-macro", "projectdoc-transclusion-macro", "projectdoc-section", "projectdoc-transclude-documents-macro", "projectdoc-transclusion-ancestor-property-macro", "projectdoc-transclusion-properties-display", "projectdoc-transclusion-property-display-as-image-macro", "projectdoc-transclusion-property-display-ref", "projectdoc-transclusion-property-display-ref-concat", "projectdoc-transclusion-ref-macro", "includeplus", "sv-pagetree", "table-chart", "table-filter", "csv-table", "json-from-table", "pivot-table", "table-excerpt", "table-excerpt-include", "table-joiner", ];
-    const macrTransition = ["create-from-template", "projectdoc-hide-from-reader-macro", "projectdoc-table-merger-macro", "projectdoc-box-caution", "projectdoc-box-note", "projectdoc-display-list", "projectdoc-display-table", "projectdoc-iteration", "projectdoc-link-external", "projectdoc-link-wiki", "projectdoc-name-list", "projectdoc-primary-page-property-display-macro", "projectdoc-properties-marker", "projectdoc-quote-external", "projectdoc-tour-macro", "projectdoc-transclusion-parent-property", "projectdoc-transclusion-property-display", "scroll-exportbutton", ];
+    const macrUnsupp = [
+        "attachment-table",
+        "csv",
+        "gallery",
+        "unmigrated-wiki-markup",
+        "search",
+        "spaces",
+        "loremipsum",
+        "projectdoc-story-points",
+        "projectdoc-story-relevance",
+        "projectdoc-story-status",
+        "projectdoc-actor-type",
+        "projectdoc-communication-type",
+        "projectdoc-feature-importance",
+        "projectdoc-issue-severity",
+        "projectdoc-issue-status",
+        "projectdoc-project-constraint-type",
+        "projectdoc-project-vision-type",
+        "projectdoc-quality-scenario-type",
+        "projectdoc-technical-debt-quality",
+        "projectdoc-use-case-level",
+        "projectdoc-user-character-type",
+        "projectdoc-user-type",
+        "vbcp-enterprise-process-net-macro",
+        "workflow-reporter",
+        "html",
+        "html-include",
+        "rss",
+        "rss-include",
+        "um-rule-blue",
+        "um-iframe",
+        "um-css-style",
+        "link-to",
+        "child-counter",
+        "incoming-links",
+        "orphaned-links",
+        "outgoing-links",
+        "undefined-links",
+        "link-window",
+        "projectdoc-stakeholder-rating-macro",
+        "projectdoc-hide",
+        "projectdoc-display-all-properties-macro",
+        "projectdoc-display-all-space-properties-macro",
+        "projectdoc-display-space-attribute-macro",
+        "projectdoc-index-entries-table-macro",
+        "projectdoc-tag-list-macro",
+        "projectdoc-action-button-macro",
+        "projectdoc-attachment-link-macro",
+        "projectdoc-box-deprecated",
+        "projectdoc-box-fault",
+        "projectdoc-box-feedback",
+        "projectdoc-box-generic",
+        "projectdoc-box-pending",
+        "projectdoc-box-question",
+        "projectdoc-box-references",
+        "projectdoc-box-version",
+        "projectdoc-changelog-macro",
+        "projectdoc-complexity",
+        "projectdoc-count-macro",
+        "projectdoc-even-rating-macro",
+        "projectdoc-hml-rating",
+        "projectdoc-level-macro",
+        "projectdoc-priority",
+        "projectdoc-property-display-as-list-macro",
+        "projectdoc-random-static-transclusion-macro",
+        "projectdoc-table-set-macro",
+        "projectdoc-transclusion-property-display-as-link-macro",
+        "projectdoc-transclusion-text-macro",
+        "excerpt-includeplus",
+        "ai-table",
+        "spreadsheet-body-table",
+        "spreadsheet-include",
+        "spreadsheet-table",
+    ];
+    const macrMaybe = [
+        "portfolio-for-jira-plan",
+        "jql-table",
+        "json-table",
+        "table-plus",
+        "gadget",
+        "viewdoc",
+        "viewppt",
+        "vbcp-macro-enterprise",
+        "add-page",
+        "add-page-form",
+        "link-page",
+        "projectdoc-hide-from-anonymous-user-macro",
+        "projectdoc-definition-list-macro",
+        "projectdoc-aside-panel-macro",
+        "projectdoc-box-example",
+        "projectdoc-box-info",
+        "projectdoc-box-tip",
+        "projectdoc-box-warning",
+        "projectdoc-code-block-placeholder-macro",
+        "projectdoc-content-marker",
+        "projectdoc-create-one-document-macro",
+        "projectdoc-display-template-list",
+        "projectdoc-dynamic-document-link-macro",
+        "projectdoc-in-document-link-macro",
+        "projectdoc-layout-element-macro",
+        "projectdoc-page-include-macro",
+        "projectdoc-physical-children-macro",
+        "projectdoc-properties-supplier-from-documents-macro",
+        "projectdoc-properties-supplier-macro",
+        "projectdoc-properties-supply-by-attachment-macro",
+        "projectdoc-quote",
+        "projectdoc-space-list-macro",
+        "projectdoc-space-property-display-macro",
+        "projectdoc-steps-macro",
+        "projectdoc-tour-by-property-macro",
+        "projectdoc-transclusion-macro",
+        "projectdoc-section",
+        "projectdoc-transclude-documents-macro",
+        "projectdoc-transclusion-ancestor-property-macro",
+        "projectdoc-transclusion-properties-display",
+        "projectdoc-transclusion-property-display-as-image-macro",
+        "projectdoc-transclusion-property-display-ref",
+        "projectdoc-transclusion-property-display-ref-concat",
+        "projectdoc-transclusion-ref-macro",
+        "includeplus",
+        "sv-pagetree",
+        "table-chart",
+        "table-filter",
+        "csv-table",
+        "json-from-table",
+        "pivot-table",
+        "table-excerpt",
+        "table-excerpt-include",
+        "table-joiner",
+    ];
+    const macrTransition = [
+        "create-from-template",
+        "projectdoc-hide-from-reader-macro",
+        "projectdoc-table-merger-macro",
+        "projectdoc-box-caution",
+        "projectdoc-box-note",
+        "projectdoc-display-list",
+        "projectdoc-display-table",
+        "projectdoc-iteration",
+        "projectdoc-link-external",
+        "projectdoc-link-wiki",
+        "projectdoc-name-list",
+        "projectdoc-primary-page-property-display-macro",
+        "projectdoc-properties-marker",
+        "projectdoc-quote-external",
+        "projectdoc-tour-macro",
+        "projectdoc-transclusion-parent-property",
+        "projectdoc-transclusion-property-display",
+        "scroll-exportbutton",
+    ];
     // Marking macros CSS
     const cssUnsupp = "dcm-css-unsupp";
     const styleUnsupp = `border:${valBorderStrong} solid ${colUnsupp} !important;background-color: ${colUnsupp} !important;border-radius: ${valBorderStrong}; display: block !important; visibility: visible !important;`;
@@ -93,36 +245,96 @@
     const styleContentDivEntry = `border:0 none transparent;margin:0;padding:0 ${valPaddingStrong};font-size:smaller;font-weight:normal;font-style:normal;`;
     // CSS collections
     const arrStylesAnalysis = new Map([
-        [cssUnsupp, styleUnsupp],
-        [cssMaybe, styleMaybe],
-        [cssTransition, styleTransition],
+        [
+            cssUnsupp,
+            styleUnsupp
+        ],
+        [
+            cssMaybe,
+            styleMaybe
+        ],
+        [
+            cssTransition,
+            styleTransition
+        ],
     ]);
     const arrStylesSummaryBox = new Map([
-        [cssContainer, styleContainer],
-        [cssTitle, styleTitle],
-        [cssTitleDiv, styleTitleDiv],
-        [cssTitleButton, styleTitleButton],
-        [cssContent, styleContent],
-        [cssContentDivEntry, styleContentDivEntry],
-        [cssContentDivTitle, styleContentDivTitle]
+        [
+            cssContainer,
+            styleContainer
+        ],
+        [
+            cssTitle,
+            styleTitle
+        ],
+        [
+            cssTitleDiv,
+            styleTitleDiv
+        ],
+        [
+            cssTitleButton,
+            styleTitleButton
+        ],
+        [
+            cssContent,
+            styleContent
+        ],
+        [
+            cssContentDivEntry,
+            styleContentDivEntry
+        ],
+        [
+            cssContentDivTitle,
+            styleContentDivTitle
+        ]
     ]);
     // Application functions
     const Func = {
-        getPageRoot: function(referUrl) {
-            let pageRoot = $("#content");
-            if (referUrl == "editpage") {
-                pageRoot = $("#wysiwygTextarea_ifr").prop("contentDocument");
+        getPageRoot: function (referUrl) {
+            let editMode = false;
+            let pageRoot;
+            for (const checkUrl of arrEditModeAllowed) {
+                let regexp = new RegExp(checkUrl, "g");
+                if (`${referUrl}`.match(regexp)) {
+                    editMode = true;
+                    break;
+                }
             }
-            return pageRoot;
+            ;
+            alert(editMode);
+            if (editMode) {
+                pageRoot = $("#wysiwygTextarea_ifr").prop("contentDocument");
+            } else {
+                pageRoot = $("#content");
+            }
+            //alert(JSON.stringify(pageRoot));
+            alert(pageRoot);
+            try {
+                if (pageRoot instanceof HTMLDocument) {
+                    let newText = pageRoot.createTextNode('XXXX');
+                    let body = pageRoot.getElementById("tinymce");
+                    body.appendChild(newText);
+                } else {
+                    pageRoot.text("XXXX");
+                }
+            } catch (err) {
+                alert(err);
+            }
+            alert("end");
+            exit;
+            return [
+                pageRoot,
+                editMode
+            ];
         },
-        createSummBox: function() {
+        createSummBox: function () {
             let startPoint = $("head");
             App.createCss(startPoint, idStyleTagSummBox, arrStylesSummaryBox, true);
             startPoint = $("body");
             let summaryBox = Func.drawSummBox(startPoint, appTitle, appVersion);
             return summaryBox;
         },
-        drawSummBox: function(parent, title, version) {
+        drawSummBox: function (parent, title, version) {
             let appTitle = `${title}-${version}`;
             let summaryBox;
             if (parent) {
@@ -138,28 +350,33 @@
                 summaryBox += `<div id="${idSummaryContent}" class="${cssContent}"></div>`;
                 summaryBox += `</div>`;
                 parent.prepend(summaryBox);
-                $(`#${idButtStart}`).on("click", function() {
+                $(`#${idButtStart}`).on("click", function () {
                     Func.startAnalyze();
                 });
-                $(`#${idButtSize}`).on("click", function() {
+                $(`#${idButtSize}`).on("click", function () {
                     App.toggleExpand($(`#${idButtSize}`), $(`#${idSummaryBox}`), $(`#${idSummaryContent}`), 'grid');
                 });
-                $(`#${idButtClose}`).on("click", function() {
+                $(`#${idButtClose}`).on("click", function () {
                     Func.closeSummBox()
                 });
             }
             return summaryBox;
         },
-        startAnalyze: function() {
+        startAnalyze: function () {
             App.log('DCM: Analyze URL: ' + document.location);
-            let startPoint = Func.getPageRoot("");
+            let [
+                startPoint,
+                isEditMode
+            ] = Func.getPageRoot(document.location);
             let startPointCss = $("head");
-            let isEditMode = false;
+            if (isEditMode) {
+                startPointCss = startPoint;
+            }
             if (startPoint && startPointCss) {
                 Func.analyze(startPoint, startPointCss, isEditMode);
             }
         },
-        analyze: function(startPoint, startPointCss, isEditMode) {
+        analyze: function (startPoint, startPointCss, isEditMode) {
             try {
                 App.cursorOn();
 
@@ -170,7 +387,7 @@
                 }
 
                 // start new analysis
-                let startPointId = startPoint.attr('id');
+                let startPointId = startPoint.id;
                 let arrStylesDynamic = new Map();
                 macrUnsupp.forEach((macro) => {
                     arrStylesDynamic.set(`#${startPointId} *[data-macro-name="${macro}"]`, styleUnsupp);
@@ -207,7 +424,7 @@
             }
 
         },
-        searchMacros: function(macroList, summaryBox, summaryHeader, startPoint, isEditMode) {
+        searchMacros: function (macroList, summaryBox, summaryHeader, startPoint, isEditMode) {
             let found = false;
             summaryBox.append(`<div class="${cssContentDivTitle}">${summaryHeader}</div><div/>`);
             macroList.forEach((macro) => {
@@ -228,16 +445,16 @@
                 summaryBox.append(`<div class="${cssContentDivEntry}">-</div><div/>`);
             }
         },
-        startAnalyzeOld: function() {
+        startAnalyzeOld: function () {
             App.log('DCM: Analyze URL: ' + document.location);
-            let startPoint = Func.getPageRoot("");
+            let startPoint = Func.getPageRoot(document.location);
             if (startPoint) {
                 let startPointCss = $("head");
                 App.createCss(startPointCss, idStyleTagAnalysis, arrStylesAnalysis, true);
                 Func.analyze(startPoint);
             }
         },
-        analyzeOld: function(startPoint) {
+        analyzeOld: function (startPoint) {
             try {
                 App.cursorOn();
                 // remove previous analysis
@@ -260,7 +477,7 @@
                 App.cursorOff();
             }
         },
-        searchMacrosOld: function(macroList, cssClazz, summaryBox, summaryHeader, startPoint) {
+        searchMacrosOld: function (macroList, cssClazz, summaryBox, summaryHeader, startPoint) {
             let found = false;
             summaryBox.append(`<div class="${cssContentDivTitle}">${summaryHeader}</div><div/>`);
             macroList.forEach((macro) => {
@@ -280,7 +497,7 @@
                 summaryBox.append(`<div class="${cssContentDivEntry}">-</div><div/>`);
             }
         },
-        closeSummBox: function() {
+        closeSummBox: function () {
             $(`#${idSummaryBox}`).remove();
             $(`#${idStyleTagAnalysis}`).remove();
             $(`#${idStyleTagSummBox}`).remove();
@@ -297,11 +514,11 @@
         shrinkMaxHeight: '95%',
         shrinkHeight: 'auto',
         shrinkDisplay: 'inline',
-        start: function() {
-            App.log('DCM: Init URL: '+document.location);
+        start: function () {
+            App.log('DCM: Init URL: ' + document.location);
             Func.createSummBox();
         },
-        log: function(msg, indent) {
+        log: function (msg, indent) {
             if (!indent) {
                 indent = 0;
             }
@@ -309,13 +526,13 @@
                 window.console.log("  ".repeat(indent) + msg);
             }
         },
-        cursorOn: function() {
+        cursorOn: function () {
             $("body").css("cursor", "progress");
         },
-        cursorOff: function() {
+        cursorOff: function () {
             $("body").css("cursor", "default");
         },
-        toggleExpand: function(btnPressed, target, targetChild, targetChildShrinkDisplay) {
+        toggleExpand: function (btnPressed, target, targetChild, targetChildShrinkDisplay) {
             try {
                 if (btnPressed && target) {
                     let newMaxHeight;
@@ -344,7 +561,7 @@
                 // ignore
             }
         },
-        createCss: function(startPoint, tagId, cssStyles, isCssClazz) {
+        createCss: function (startPoint, tagId, cssStyles, isCssClazz) {
             if (startPoint) {
                 startPoint.append(`<style id="${tagId}"/>`);
                 let styleTag = $(`#${tagId}`);
@@ -354,13 +571,14 @@
                         let styleEntry = `${stylePrefix}${cssStyle} {${styleText}}`;
                         styleTag.append(styleEntry);
                     });
-                };
+                }
+                ;
             }
         }
     };
     // Init App
     const Init = {
-        start: function() {
+        start: function () {
             App.start();
         }
     };
