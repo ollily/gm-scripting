@@ -386,8 +386,9 @@
                 if (isEditMode) {
                     startPointCss = startPoint.find('head');
                 }
+                App.dbg('startPointCss ' + App.toString(startPointCss), C_APP_TITLE, 'startAnalyze');
                 if (startPoint && startPointCss) {
-                    //Func.analyzeSummBox(startPoint, isEditMode);
+                    Func.analyzeSummBox(startPoint, isEditMode);
                     Func.analyze(startPoint, startPointCss, isEditMode);
                 }
             } catch (error) {
@@ -477,7 +478,7 @@
                 let macroSelector = $(startPoint).find(`*[data-macro-name="${macro}"]`);
                 let foundMacros = $(macroSelector);
                 if (foundMacros) {
-  //                  App.dbg(`${macro}: ${foundMacros.length}`, appTitle, 'searchMacros', (foundMacros.length < 1 ? 5 : 0));
+                    //                  App.dbg(`${macro}: ${foundMacros.length}`, appTitle, 'searchMacros', (foundMacros.length < 1 ? 5 : 0));
                     if (foundMacros.length > 0) {
                         found = true;
                         summaryBox.append(
@@ -565,33 +566,32 @@
         A_SHRINK_MAX_HEIGHT: '95%',
         A_SHRINK_HEIGHT: 'auto',
         A_SHRINK_DISPLAY: 'inline',
+        A_MSG_MAX_LEN: 65535,
         start: function() {
             App.log('start ' + document.location, C_APP_TITLE, 'start');
             Func.createSummBox();
             App.log('end ' + document.location, C_APP_TITLE, 'start');
         },
-        log: function(msg, caller, callFunc, indent) {
+        prepLog: function(msg, caller, callFunc, indent) {
             indent = !indent ? 0 : indent;
             caller = !caller ? ' ' : `[${caller}]`;
             callFunc = !callFunc ? '' : `[${callFunc}()]`;
+            msg = (`${caller}${callFunc}-` + '  '.repeat(indent) + msg).slice(0, App.A_MSG_MAX_LEN);
+            return msg;
+        },
+        log: function(msg, caller, callFunc, indent) {
             if (window.console) {
-                window.console.log(`${caller}${callFunc}-` + '  '.repeat(indent) + msg);
+                window.console.log(App.prepLog(msg, caller, callFunc, indent));
             }
         },
         dbg: function(msg, caller, callFunc, indent) {
-            indent = !indent ? 0 : indent;
-            caller = !caller ? ' ' : `[${caller}]`;
-            callFunc = !callFunc ? '' : `[${callFunc}()] `;
             if (window.console) {
-                window.console.debug(`${caller}${callFunc}-` + '  '.repeat(indent) + msg);
+                window.console.debug(App.prepLog(msg, caller, callFunc, indent));
             }
         },
         err: function(msg, caller, callFunc, indent) {
-            indent = !indent ? 0 : indent;
-            caller = !caller ? ' ' : `[${caller}]`;
-            callFunc = !callFunc ? '' : `[${callFunc}()] `;
             if (window.console) {
-                window.console.error(`${caller}${callFunc}-` + '  '.repeat(indent) + msg);
+                window.console.error(App.prepLog(msg, caller, callFunc, indent));
             }
         },
         toString: function(object) {
@@ -676,7 +676,7 @@
                         cssStyles.forEach((styleText, cssStyle) => {
                             App.dbg(`cssStyle "${cssStyle}"`, C_APP_TITLE, 'createCss');
                             let styleEntry = `${stylePrefix}${cssStyle} {${styleText}}`;
-//                            App.dbg(`styleEntry ` + App.toString(styleEntry), C_APP_TITLE, 'createCss');
+                            //                            App.dbg(`styleEntry ` + App.toString(styleEntry), C_APP_TITLE, 'createCss');
                             styleTag.append(styleEntry);
                         });
                     };
