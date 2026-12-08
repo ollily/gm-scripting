@@ -20,10 +20,6 @@
 // @run-at          document-idle
 // @version         0.01.000
 // @require         https://releases.jquery.com/git/jquery-3.x-git.slim.min.js
-// @include         /^https://.*\..*/spaces/.+$/
-// @include         /^https://.*\..*/pages/resumedraft\.action.+$/
-// @include         /^https://.*\..*/pages/editpage\.action.+$/
-// @include         /^https://.*\..*/pages/createpage\.action.+$/
 // ==/UserScript==
 //
 AJS.toInit(function() {
