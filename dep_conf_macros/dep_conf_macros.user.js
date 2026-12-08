@@ -1,6 +1,5 @@
 // ==UserScript==
 // @name            Deprecated Confluence Macros
-// @name:de         Veraltete Confluence Makros
 // @description     Marks all confluence macros, which will not be available on the cloud
 // @description:de  Markiert alle Confluence Makros, welche in der Cloud nicht mehr zur Verfügung stehen
 // @tag             Atlassian
@@ -18,142 +17,669 @@
 // @source          https://github.com/ollily/gm-scripting/dep_conf_macros/dep_conf_macros.user.js
 // @icon            https://cdn.jsdelivr.net/gh/ollily/gm-scripting/dep_conf_macros/resource/logo.png
 // @namespace       http://coding.glowa-net.com
-// @run-at          document-end
-// @version         0.02.002
+// @run-at          document-idle
+// @version         1.00.000
 // @require         https://releases.jquery.com/git/jquery-3.x-git.slim.min.js
-// @include         https://*.*/spaces/*
+// @include         /^https://.*\..*/spaces/.+$/
+// @include         /^https://.*\..*/pages/resumedraft\.action.+$/
+// @include         /^https://.*\..*/pages/editpage\.action.+$/
+// @include         /^https://.*\..*/pages/createpage\.action.+$/
 // ==/UserScript==
-
 /*
  History
  0.01.001: Initial Version
  0.02.001: Optimizing code
  0.02.002: Macrolist updated (24.11.26)
+ 0.03.001: Analyze editable content
+ 0.05.001: Rewrite macro tagging
+ 0.06.001: Rewrite macro tagging in edit mode
+ 1.00.000: First release
  */
-
-(function () {
-'use strict';
-        const appTitle = 'DCM';
-        const appVersion = '0.02.001';
-        const macrUnsupp = ["attachment-table", "csv", "gallery", "unmigrated-wiki-markup", "search", "spaces", "loremipsum", "projectdoc-story-points", "projectdoc-story-relevance", "projectdoc-story-status", "projectdoc-actor-type", "projectdoc-communication-type", "projectdoc-feature-importance", "projectdoc-issue-severity", "projectdoc-issue-status", "projectdoc-project-constraint-type", "projectdoc-project-vision-type", "projectdoc-quality-scenario-type", "projectdoc-technical-debt-quality", "projectdoc-use-case-level", "projectdoc-user-character-type", "projectdoc-user-type", "vbcp-enterprise-process-net-macro", "workflow-reporter", "html", "html-include", "rss", "rss-include", "um-rule-blue", "um-iframe", "um-css-style", "link-to", "child-counter", "incoming-links", "orphaned-links", "outgoing-links", "undefined-links", "link-window", "projectdoc-stakeholder-rating-macro", "projectdoc-hide", "projectdoc-display-all-properties-macro", "projectdoc-display-all-space-properties-macro", "projectdoc-display-space-attribute-macro", "projectdoc-index-entries-table-macro", "projectdoc-tag-list-macro", "projectdoc-action-button-macro", "projectdoc-attachment-link-macro", "projectdoc-box-deprecated", "projectdoc-box-fault", "projectdoc-box-feedback", "projectdoc-box-generic", "projectdoc-box-pending", "projectdoc-box-question", "projectdoc-box-references", "projectdoc-box-version", "projectdoc-changelog-macro", "projectdoc-complexity", "projectdoc-count-macro", "projectdoc-even-rating-macro", "projectdoc-hml-rating", "projectdoc-level-macro", "projectdoc-priority", "projectdoc-property-display-as-list-macro", "projectdoc-random-static-transclusion-macro", "projectdoc-table-set-macro", "projectdoc-transclusion-property-display-as-link-macro", "projectdoc-transclusion-text-macro", "excerpt-includeplus", "ai-table", "spreadsheet-body-table", "spreadsheet-include", "spreadsheet-table", ];
-        const macrMaybe = ["portfolio-for-jira-plan", "jql-table", "json-table", "table-plus", "gadget", "viewdoc", "viewppt", "vbcp-macro-enterprise", "add-page", "add-page-form", "link-page", "projectdoc-hide-from-anonymous-user-macro", "projectdoc-definition-list-macro", "projectdoc-aside-panel-macro", "projectdoc-box-example", "projectdoc-box-info", "projectdoc-box-tip", "projectdoc-box-warning", "projectdoc-code-block-placeholder-macro", "projectdoc-content-marker", "projectdoc-create-one-document-macro", "projectdoc-display-template-list", "projectdoc-dynamic-document-link-macro", "projectdoc-in-document-link-macro", "projectdoc-layout-element-macro", "projectdoc-page-include-macro", "projectdoc-physical-children-macro", "projectdoc-properties-supplier-from-documents-macro", "projectdoc-properties-supplier-macro", "projectdoc-properties-supply-by-attachment-macro", "projectdoc-quote", "projectdoc-space-list-macro", "projectdoc-space-property-display-macro", "projectdoc-steps-macro", "projectdoc-tour-by-property-macro", "projectdoc-transclusion-macro", "projectdoc-section", "projectdoc-transclude-documents-macro", "projectdoc-transclusion-ancestor-property-macro", "projectdoc-transclusion-properties-display", "projectdoc-transclusion-property-display-as-image-macro", "projectdoc-transclusion-property-display-ref", "projectdoc-transclusion-property-display-ref-concat", "projectdoc-transclusion-ref-macro", "includeplus", "sv-pagetree", "table-chart", "table-filter", "csv-table", "json-from-table", "pivot-table", "table-excerpt", "table-excerpt-include", "table-joiner", ];
-        const macrTransition = ["create-from-template", "projectdoc-hide-from-reader-macro", "projectdoc-table-merger-macro", "projectdoc-box-caution", "projectdoc-box-note", "projectdoc-display-list", "projectdoc-display-table", "projectdoc-iteration", "projectdoc-link-external", "projectdoc-link-wiki", "projectdoc-name-list", "projectdoc-primary-page-property-display-macro", "projectdoc-properties-marker", "projectdoc-quote-external", "projectdoc-tour-macro", "projectdoc-transclusion-parent-property", "projectdoc-transclusion-property-display", "scroll-exportbutton", ];
-        // Controlbox
-        const cssContainer = "dcm-cssContainer";
-        const styleContainer = "position:fixed;right:15px;bottom:15px;min-width:100px;max-width:50%;min-height:20px;max-height:95%;padding:0;margin:0 5px 5px 0;border:2px solid #0068a9;border-radius:5px;background-color:hsl(203, 100%, 96%);color:#000000;display:grid;grid-template-columns:auto;visibility:visible;z-index:9999;";
-        const cssTitle = "dcm-cssTitle";
-        const styleTitle = "display:grid;row-gap:0;grid-template-columns:auto auto;margin:0;padding:2px 0 0 0;font-weight:bold;color:#F5F5F5;background-color:#0068a9";
-        const cssTitleDiv = "dcm-cssTitle div";
-        const styleTitleDiv = "margin:0;padding:0 0 0 2px;text-align:right";
-        const cssTitleButton = "dcm-cssTitle button";
-        const styleTitleButton = "border:1px solid #657200;border-radius:5px;color:#657200;margin:0 1px 3px 1px;padding:0 2px;font-weight:bold;cursor:pointer;";
-        const cssContent = "dcm-cssContent";
-        const styleContent = "display:grid;row-gap:0;grid-template-columns:auto auto;margin:5px 0;padding:0;";
-        const cssContentDiv = "dcm-cssContent div";
-        const styleContentDiv = "font-size:smaller;font-weight:normal;font-style;normal;margin:0;padding:0 5px;";
-        // Marking macros
-        const cssUnsupp = "dcm-cssUnsupp";
-        const styleUnsupp = "border:5px solid #e90f40 !important;background-color: #e90f40 !important;border-radius: 5px; display: inline !important; visibility: visible !important;";
-        const cssMaybe = "dcm-cssMaybe";
-        const styleMaybe = "border:5px solid #7bcef6 !important;background-color: #7bcef6 !important;border-radius: 5px; display: inline !important; visibility: visible !important;";
-        const cssTransition = "dcm-cssTransition";
-        const styleTransition = "border:5px solid #b0c800 !important;background-color: #b0c800 !important;border-radius: 5px; display: inline !important; visibility: visible !important;";
-        const styles = new Map([
-        [cssUnsupp, styleUnsupp],
-        [cssMaybe, styleMaybe],
-        [cssTransition, styleTransition],
-        [cssContainer, styleContainer],
-        [cssTitle, styleTitle],
-        [cssTitleDiv, styleTitleDiv],
-        [cssTitleButton, styleTitleButton],
-        [cssContent, styleContent],
-        [cssContentDiv, styleContentDiv],
-        ]);
-        const Func = {
-        createCss: function () {
-        let pageHeader = $("head");
-                if (pageHeader) {
-        pageHeader.append('<style id="dcm-styleTag"/>');
-                let styleTag = $("#dcm-styleTag");
-                if (styleTag) {
-        styles.forEach((styleText, cssStyle) => {
-        let styleEntry = "." + cssStyle + " {" + styleText + "}";
-                styleTag.append(styleEntry);
-        });
-        }
-        ;
-        }
+(function() {
+    'use strict';
+    const C_APP_TITLE = 'DCM';
+    const C_APP_VERSION = '1.00.000';
+    // Allowed edit mode
+    const C_EDITMODE_ALLOWD_ARR = [
+        '^http.*?:\/\/.+\..+\/pages\/.+?\.action\?.+$'
+    ];
+    // Colors
+    const COL_UNUSUPP = 'rgb(213,94,0)'; //'#C903B1';
+    const COL_MAYBE = 'rgb(204,121,167)'; //'#FF681D'; 
+    const COL_TRANSITION = 'rgb(0,158,115)'; // '#3AD204';
+    const COL_BORDER_PRIMARY = '#0068a9';
+    const COL_BACKGROUND_PRIMARY = '#F8F8F8';
+    const COL_TEXT_NORMAL = '#000000';
+    const COL_TEXT_INVERTED = '#F5F5F5';
+    const COL_BUTTON_PRIMARY = '#657200';
+    const VAL_PADDING = '2px';
+    const VAL_PADDING_STRONG = '5px';
+    const VAL_MARGIN = '2px';
+    const VAL_MARGIN_STRONG = '5px';
+    const VAL_BORDER = '2px';
+    const VAL_BORDER_STRONG = '5px';
+    // Confluence macros
+    const MACR_UNSUPP = [
+        "attachment-table",
+        "csv",
+        "gallery",
+        "unmigrated-wiki-markup",
+        "search",
+        "spaces",
+        "loremipsum",
+        "projectdoc-story-points",
+        "projectdoc-story-relevance",
+        "projectdoc-story-status",
+        "projectdoc-actor-type",
+        "projectdoc-communication-type",
+        "projectdoc-feature-importance",
+        "projectdoc-issue-severity",
+        "projectdoc-issue-status",
+        "projectdoc-project-constraint-type",
+        "projectdoc-project-vision-type",
+        "projectdoc-quality-scenario-type",
+        "projectdoc-technical-debt-quality",
+        "projectdoc-use-case-level",
+        "projectdoc-user-character-type",
+        "projectdoc-user-type",
+        "vbcp-enterprise-process-net-macro",
+        "workflow-reporter",
+        "html",
+        "html-include",
+        "rss",
+        "rss-include",
+        "um-rule-blue",
+        "um-iframe",
+        "um-css-style",
+        "link-to",
+        "child-counter",
+        "incoming-links",
+        "orphaned-links",
+        "outgoing-links",
+        "undefined-links",
+        "link-window",
+        "projectdoc-stakeholder-rating-macro",
+        "projectdoc-hide",
+        "projectdoc-display-all-properties-macro",
+        "projectdoc-display-all-space-properties-macro",
+        "projectdoc-display-space-attribute-macro",
+        "projectdoc-index-entries-table-macro",
+        "projectdoc-tag-list-macro",
+        "projectdoc-action-button-macro",
+        "projectdoc-attachment-link-macro",
+        "projectdoc-box-deprecated",
+        "projectdoc-box-fault",
+        "projectdoc-box-feedback",
+        "projectdoc-box-generic",
+        "projectdoc-box-pending",
+        "projectdoc-box-question",
+        "projectdoc-box-references",
+        "projectdoc-box-version",
+        "projectdoc-changelog-macro",
+        "projectdoc-complexity",
+        "projectdoc-count-macro",
+        "projectdoc-even-rating-macro",
+        "projectdoc-hml-rating",
+        "projectdoc-level-macro",
+        "projectdoc-priority",
+        "projectdoc-property-display-as-list-macro",
+        "projectdoc-random-static-transclusion-macro",
+        "projectdoc-table-set-macro",
+        "projectdoc-transclusion-property-display-as-link-macro",
+        "projectdoc-transclusion-text-macro",
+        "excerpt-includeplus",
+        "ai-table",
+        "spreadsheet-body-table",
+        "spreadsheet-include",
+        "spreadsheet-table",
+    ];
+    const MACR_MAYBE = [
+        "portfolio-for-jira-plan",
+        "jql-table",
+        "json-table",
+        "table-plus",
+        "gadget",
+        "viewdoc",
+        "viewppt",
+        "vbcp-macro-enterprise",
+        "add-page",
+        "add-page-form",
+        "link-page",
+        "projectdoc-hide-from-anonymous-user-macro",
+        "projectdoc-definition-list-macro",
+        "projectdoc-aside-panel-macro",
+        "projectdoc-box-example",
+        "projectdoc-box-info",
+        "projectdoc-box-tip",
+        "projectdoc-box-warning",
+        "projectdoc-code-block-placeholder-macro",
+        "projectdoc-content-marker",
+        "projectdoc-create-one-document-macro",
+        "projectdoc-display-template-list",
+        "projectdoc-dynamic-document-link-macro",
+        "projectdoc-in-document-link-macro",
+        "projectdoc-layout-element-macro",
+        "projectdoc-page-include-macro",
+        "projectdoc-physical-children-macro",
+        "projectdoc-properties-supplier-from-documents-macro",
+        "projectdoc-properties-supplier-macro",
+        "projectdoc-properties-supply-by-attachment-macro",
+        "projectdoc-quote",
+        "projectdoc-space-list-macro",
+        "projectdoc-space-property-display-macro",
+        "projectdoc-steps-macro",
+        "projectdoc-tour-by-property-macro",
+        "projectdoc-transclusion-macro",
+        "projectdoc-section",
+        "projectdoc-transclude-documents-macro",
+        "projectdoc-transclusion-ancestor-property-macro",
+        "projectdoc-transclusion-properties-display",
+        "projectdoc-transclusion-property-display-as-image-macro",
+        "projectdoc-transclusion-property-display-ref",
+        "projectdoc-transclusion-property-display-ref-concat",
+        "projectdoc-transclusion-ref-macro",
+        "includeplus",
+        "sv-pagetree",
+        "table-chart",
+        "table-filter",
+        "csv-table",
+        "json-from-table",
+        "pivot-table",
+        "table-excerpt",
+        "table-excerpt-include",
+        "table-joiner",
+    ];
+    const MACR_TRANSITION = [
+        "create-from-template",
+        "projectdoc-hide-from-reader-macro",
+        "projectdoc-table-merger-macro",
+        "projectdoc-box-caution",
+        "projectdoc-box-note",
+        "projectdoc-display-list",
+        "projectdoc-display-table",
+        "projectdoc-iteration",
+        "projectdoc-link-external",
+        "projectdoc-link-wiki",
+        "projectdoc-name-list",
+        "projectdoc-primary-page-property-display-macro",
+        "projectdoc-properties-marker",
+        "projectdoc-quote-external",
+        "projectdoc-tour-macro",
+        "projectdoc-transclusion-parent-property",
+        "projectdoc-transclusion-property-display",
+        "scroll-exportbutton",
+    ];
+    // Marking macros CSS
+    const CSS_UNSUPP = 'dcm-css-unsupp';
+    const STYLE_UNSUPP =
+        `border:${VAL_BORDER_STRONG} solid ${COL_UNUSUPP} !important;background-color: ${COL_UNUSUPP} !important;border-radius: ${VAL_BORDER_STRONG}; display: block !important; visibility: visible !important;`;
+    const CSS_MAYBE = 'dcm-css-maybe';
+    const STYLE_MAYBE =
+        `border:${VAL_BORDER_STRONG} solid ${COL_MAYBE} !important;background-color: ${COL_MAYBE} !important;border-radius: ${VAL_BORDER_STRONG}; display: block !important; visibility: visible !important;`;
+    const CSS_TRANSITION = 'dcm-css-transition';
+    const STYLE_TRANSITION =
+        `border:${VAL_BORDER_STRONG} solid ${COL_TRANSITION} !important;background-color: ${COL_TRANSITION} !important;border-radius: ${VAL_BORDER_STRONG}; display: block !important; visibility: visible !important;`;
+    // HTML tags id
+    const ID_ROOT_PAGE = 'content';
+    const ID_ROOT_EDITMODE = 'wysiwygTextarea_ifr';
+    const ID_ROOT_PAGE_DEFAULT = 'com-atlassian-confluence';
+    const ID_ROOT_EDITMODE_DEFAULT = 'tinymce';
+    const ID_SUMMARY_CONTAINER = 'dcm-id-summ-container';
+    const ID_SUMMARY_CONTENT = 'dcm-id-summ-content';
+    const ID_SUMMARY_TITLE = 'dcm-id-summ-title';
+    const ID_BTN_START = 'dcm-id-summ-btn-start';
+    const ID_BTN_EXPAND = 'dcm-id-summ-btn-expand';
+    const ID_BTN_CLOSE = 'dcm-id-summ-btn-close';
+    const ID_STYLETAG_ANALYSIS = 'dcm-id-styletag-analysis';
+    const ID_STYLETAG_SUMMARY = 'dcm-id-styletag-summbox';
+    // JS types
+    const TYP_HTML_DOC = 'HTMLDocument';
+    const TYP_JQUERY = 'jQuery';
+    // Controlbox CSS
+    const CSS_CONTAINER = 'dcm-css-summ-container';
+    const STYLE_CONTAINER =
+        `position:fixed;right:200px;bottom:35px;min-width:100px;max-width:50%;min-height:30px;max-height:95%;border:${VAL_BORDER} solid ${COL_BORDER_PRIMARY};border-radius:${VAL_BORDER_STRONG};padding:0;margin:0 ${VAL_MARGIN_STRONG} ${VAL_MARGIN_STRONG} 0;background-color:${COL_BACKGROUND_PRIMARY};color:${COL_TEXT_NORMAL};display:grid;grid-template-columns:auto;visibility:visible;z-index:65536;font-family:"Droid Sans","Lucida Sans",Arial,sans-serif;`;
+    const CSS_TITLE = 'dcm-css-summ-title';
+    const STYLE_TITLE =
+        `border:0 none transparent;margin:0;padding:${VAL_PADDING} 0 0 0;font-weight:bold;color:${COL_TEXT_INVERTED};background-color:${COL_BORDER_PRIMARY};display:grid;row-gap:0;grid-template-columns:auto auto auto;`;
+    const CSS_TITLE_DIV = 'dcm-css-summ-title div';
+    const STYLE_TITLE_DIV = `border:0 none transparent;margin:0;padding:0 0 0 ${VAL_PADDING};text-align:right;`;
+    const CSS_TITLE_BUTTON = 'dcm-css-summ-title button';
+    const STYLE_TITLE_BUTTON =
+        `border:${VAL_BORDER} solid ${COL_BUTTON_PRIMARY};border-radius:${VAL_BORDER_STRONG};color:${COL_BUTTON_PRIMARY};margin:0 0 0 ${VAL_MARGIN};padding:${VAL_PADDING} ${VAL_PADDING_STRONG};font-weight:bold;cursor:pointer;`;
+    const CSS_CONTENT = 'dcm-css-summ-content';
+    const STYLE_CONTENT = `border:0 none transparent;margin:${VAL_BORDER_STRONG} 0;padding:0;display:grid;row-gap:0;grid-template-columns:auto auto;`;
+    const CSS_CONTENT_DIV_TITLE = 'dcm-css-summ-content-title';
+    const STYLE_CONTENT_DIV_TITLE =
+        `border:0 none transparent;margin:0;padding:0 ${VAL_PADDING_STRONG};font-size:medium;font-weight:bold;font-style:normal;`;
+    const CSS_CONTENT_DIV_HEADER = 'dcm-css-summ-content-header';
+    const STYLE_CONTENT_DIV_HEADER =
+        `border:0 none transparent;margin:0;padding: ${VAL_PADDING} ${VAL_PADDING_STRONG} ${VAL_PADDING} ${VAL_PADDING};font-size:medium;font-weight:bold;font-style:normal;color:${COL_TEXT_INVERTED};`;
+    const CSS_CONTENT_DIV_ENTRY = 'dcm-css-summ-content-entry';
+    const STYLE_CONTENT_DIV_ENTRY =
+        `border:0 none transparent;margin:${VAL_MARGIN} 0 0 0;padding:0 ${VAL_PADDING_STRONG};font-size:smaller;font-weight:normal;font-style:normal;`;
+    // CSS collections
+    const arrStylesAnalysis = new Map([
+        [
+            CSS_UNSUPP,
+            STYLE_UNSUPP
+        ],
+        [
+            CSS_MAYBE,
+            STYLE_MAYBE
+        ],
+        [
+            CSS_TRANSITION,
+            STYLE_TRANSITION
+        ],
+    ]);
+    const arrStylesSummaryBox = new Map([
+        [
+            CSS_CONTAINER,
+            STYLE_CONTAINER
+        ],
+        [
+            CSS_TITLE,
+            STYLE_TITLE
+        ],
+        [
+            CSS_TITLE_DIV,
+            STYLE_TITLE_DIV
+        ],
+        [
+            CSS_TITLE_BUTTON,
+            STYLE_TITLE_BUTTON
+        ],
+        [
+            CSS_CONTENT,
+            STYLE_CONTENT
+        ],
+        [CSS_CONTENT_DIV_HEADER, STYLE_CONTENT_DIV_HEADER],
+        [
+            CSS_CONTENT_DIV_ENTRY,
+            STYLE_CONTENT_DIV_ENTRY
+        ],
+        [
+            CSS_CONTENT_DIV_TITLE,
+            STYLE_CONTENT_DIV_TITLE
+        ]
+    ]);
+    // Application functions
+    const Func = {
+        getPageRoot: function(referUrl) {
+            App.dbg('start ' + referUrl, C_APP_TITLE, 'getPageRoot');
+            let editMode = false;
+            let pageRoot;
+            // Check for editable page
+            for (const checkUrl of C_EDITMODE_ALLOWD_ARR) {
+                let regexp = new RegExp(checkUrl, 'g');
+                if (`${referUrl}`.match(regexp)) {
+                    editMode = true;
+                    break;
+                }
+            };
+            // Choose entry point
+            if (editMode) {
+                pageRoot = $(`#${ID_ROOT_EDITMODE}`).prop('contentDocument');
+            } else {
+                pageRoot = $(`#${ID_ROOT_PAGE}`);
+            }
+            try {
+                // Fix, if not a jQuery object
+                if (App.instanceOf(TYP_HTML_DOC, pageRoot)) {
+                    pageRoot = $(pageRoot);
+                }
+            } catch (error) {
+                App.err(error, C_APP_TITLE, 'getPageRoot');
+            }
+            App.dbg(`end editMode="${editMode}"`, C_APP_TITLE, 'getPageRoot');
+            return [
+                pageRoot,
+                editMode
+            ];
         },
-                createSumBox: function (parent, title, version) {
-                let container;
-                        if (parent) {
-                let appTitle = title + "-" + version;
-                        container = '<div id="dcm-sum-container" class="dcm-cssContainer">';
-                        container += '<div id="dcm-sum-title" class="dcm-cssTitle"><div style="text-align:left">' + appTitle + '</div><div><button id="dcm-btn-start" alt="Start" title="Start Analysis">Start</button><button id="dcm-btn-close" alt="Close" title="Close">X</button></div></div>';
-                        container += '<div id="dcm-sum-content" class="dcm-cssContent"></div>';
-                        container += '</div>';
-                        parent.prepend(container);
-                        $("#dcm-btn-start").on("click", function () {
-                Func.analyze("#content")
-                });
-                        $("#dcm-btn-close").on("click", function () {
-                Func.close()
-                });
-                }
+        createSummBox: function() {
+            App.log('start', C_APP_TITLE, 'createSummBox');
+            let startPoint = App.getTag('head');
+            App.createCss(startPoint, ID_STYLETAG_SUMMARY, arrStylesSummaryBox, true);
+            startPoint = App.getTag('body');
+            let summaryBox = Func.drawSummBox(startPoint, C_APP_TITLE, C_APP_VERSION);
+            App.log('end', C_APP_TITLE, 'createSummBox');
+            return summaryBox;
+        },
+        drawSummBox: function(parent, title, version) {
+            App.log('start', C_APP_TITLE, 'drawSummBox');
+            let captionTitle = `${title}-${version}`;
+            let summaryBox;
+            if (parent) {
+                try {
+                    summaryBox = document.createElement('div');
+                    Object.assign(summaryBox, {
+                        id: ID_SUMMARY_CONTAINER,
+                        className: CSS_CONTAINER
+                    });
+                    let htmlText = `<div id="${ID_SUMMARY_TITLE}" class="${CSS_TITLE}">`;
+                    htmlText += `<div style="text-align:left">${captionTitle}</div>`;
+                    htmlText += `<div>`
+                    htmlText += `<button id="${ID_BTN_START}" alt="Start" title="Start Analysis">Start</button>`
+                    htmlText += `</div>`;
+                    htmlText += `<div>`
+                    htmlText += `<button id="${ID_BTN_EXPAND}" alt="Expand/Shrink" title="Expand&Shrink">S</button>`;
+                    htmlText += `<button id="${ID_BTN_CLOSE}" alt="Close" title="Close">X</button>`;
+                    htmlText += `</div>`;
+                    htmlText += `</div>`;
+                    htmlText += `<div id="${ID_SUMMARY_CONTENT}" class="${CSS_CONTENT}"></div>`;
+                    htmlText += `</div>`;
+                    summaryBox.innerHTML = htmlText;
+                    parent.insertAdjacentElement('afterbegin', summaryBox);
 
-                return container;
-                },
-                searchMacros: function (macroList, cssClazz, summaryBox, summaryHeader, startPoint) {
-                let found = false;
-                        summaryBox.append('<div style="font-size:medium;font-weight:bold;font-style:normal">' + summaryHeader + '</div><div/>');
-                        macroList.forEach((macro) => {
-                        let foundMacros = $(startPoint + " *[data-macro-name=" + macro + "]");
-                                if (foundMacros) {
-                        if (foundMacros.length > 0) {
+                    document.getElementById(ID_BTN_START).addEventListener('click', function() {
+                        Func.startAnalyze();
+                    });
+                    document.getElementById(ID_BTN_EXPAND).addEventListener('click', function() {
+                        let ctl1 = document.getElementById(ID_BTN_EXPAND);
+                        let ctl2 = document.getElementById(ID_SUMMARY_CONTAINER);
+                        let ctl3 = document.getElementById(ID_SUMMARY_CONTENT);
+                        App.toggleExpand(ctl1, ctl2, ctl3, 'grid');
+                    });
+                    document.getElementById(ID_BTN_CLOSE).addEventListener('click', function() {
+                        Func.closeSummBox()
+                    });
+                } catch (error) {
+                    App.err(error, C_APP_TITLE, 'analyze');
+                }
+            }
+            App.log('end', C_APP_TITLE, 'drawSummBox');
+            return summaryBox;
+        },
+        startAnalyze: function() {
+            App.log('start ' + document.location, C_APP_TITLE, 'startAnalyze');
+            try {
+                let [
+                    startPoint,
+                    isEditMode
+                ] = Func.getPageRoot(document.location);
+                let startPointCss = $('head');
+                if (isEditMode) {
+                    startPointCss = startPoint.find('head');
+                }
+                App.dbg('startPointCss ' + App.toString(startPointCss), C_APP_TITLE, 'startAnalyze');
+                if (startPoint && startPointCss) {
+                    Func.analyzeSummBox(startPoint, isEditMode);
+                    Func.analyze(startPoint, startPointCss, isEditMode);
+                }
+            } catch (error) {
+                App.err(error, C_APP_TITLE, 'startAnalyze');
+            }
+            App.log('end', C_APP_TITLE, 'startAnalyze');
+        },
+        analyze: function(startPoint, startPointCss, isEditMode) {
+            App.log('start', C_APP_TITLE, 'analyze');
+            try {
+                App.cursorOn();
+                // remove previous analysis
+                let oldContentStyle = $(`#${ID_STYLETAG_ANALYSIS}`);
+                if (oldContentStyle) {
+                    oldContentStyle.remove();
+                }
+                // start new analysis
+                let startPointId;
+                if (App.instanceOf(TYP_JQUERY, startPoint)) {
+                    startPointId = startPoint.prop('id');
+                }
+                if (!startPointId) {
+                    if (isEditMode) {
+                        startPointId = ID_ROOT_EDITMODE_DEFAULT;
+                    } else {
+                        startPointId = ID_ROOT_PAGE_DEFAULT;
+                    }
+                }
+                let arrStylesDynamic = new Map();
+                MACR_UNSUPP.forEach((macro) => {
+                    arrStylesDynamic.set(`#${startPointId} *[data-macro-name="${macro}"]`, STYLE_UNSUPP);
+                });
+                MACR_MAYBE.forEach((macro) => {
+                    arrStylesDynamic.set(`#${startPointId} *[data-macro-name="${macro}"]`, STYLE_MAYBE);
+                });
+                MACR_TRANSITION.forEach((macro) => {
+                    arrStylesDynamic.set(`#${startPointId} *[data-macro-name="${macro}"]`, STYLE_TRANSITION);
+                });
+                App.createCss(startPointCss.get(0), ID_STYLETAG_ANALYSIS, arrStylesDynamic, false);
+            } catch (error) {
+                App.err(error, C_APP_TITLE, 'analyze');
+            } finally {
+                App.cursorOff();
+            }
+            App.log('end', C_APP_TITLE, 'analyze');
+        },
+        analyzeSummBox: function(startPoint, isEditMode) {
+            App.log('start', C_APP_TITLE, 'analyzeSummBox');
+            try {
+                App.cursorOn();
+                // remove previous analysis
+                let oldContentSummBox = $(`#${ID_SUMMARY_CONTENT} div`);
+                if (oldContentSummBox) {
+                    oldContentSummBox.remove();
+                }
+                // start new analysis
+                let summaryBox = $(`#${ID_SUMMARY_CONTENT}`);
+                // unsupported
+                let summaryHeader = `<span class="${CSS_CONTENT_DIV_HEADER}" style="background-color:${COL_UNUSUPP}">Unsupported</span>`;
+                Func.searchMacros(MACR_UNSUPP, summaryBox, summaryHeader, startPoint, isEditMode);
+                // currently in discussion
+                summaryHeader = `<span class="${CSS_CONTENT_DIV_HEADER}" style="background-color:${COL_MAYBE}">Maybe</span>`;
+                Func.searchMacros(MACR_MAYBE, summaryBox, summaryHeader, startPoint, isEditMode);
+                // transitioned
+                summaryHeader = `<span class="${CSS_CONTENT_DIV_HEADER}" style="background-color:${COL_TRANSITION}">Transitioning</span>`;
+                Func.searchMacros(MACR_TRANSITION, summaryBox, summaryHeader, startPoint, isEditMode);
+            } catch (error) {
+                App.err(error, C_APP_TITLE, 'analyzeSummBox');
+            } finally {
+                App.cursorOff();
+            }
+            App.log('end', C_APP_TITLE, 'analyzeSummBox');
+        },
+        searchMacros: function(macroList, summaryBox, summaryHeader, startPoint, isEditMode) {
+            App.log('start', C_APP_TITLE, 'searchMacros');
+            let found = false;
+            summaryBox.append(`<div class="${CSS_CONTENT_DIV_TITLE}">${summaryHeader}</div><div/>`);
+            macroList.forEach((macro) => {
+                let macroSelector = $(startPoint).find(`*[data-macro-name="${macro}"]`);
+                let foundMacros = $(macroSelector);
+                if (foundMacros) {
+                    App.dbg(`${macro}: ${foundMacros.length}`, C_APP_TITLE, 'searchMacros', (foundMacros.length < 1 ? 5 : 0));
+                    if (foundMacros.length > 0) {
                         found = true;
-                                summaryBox.append("<div>" + macro + "</div><div>" + foundMacros.length + "</div>")
-                                foundMacros.addClass(cssClazz);
-                                foundMacros.attr("title", macro);
+                        summaryBox.append(
+                            `<div class="${CSS_CONTENT_DIV_ENTRY}">${macro}</div><div class="${CSS_CONTENT_DIV_ENTRY}">${foundMacros.length}</div>`
+                        )
+                        if (!isEditMode) {
+                            foundMacros.attr('title', macro);
                         }
-                        }
+                    }
+                }
+            });
+            if (!found) {
+                summaryBox.append(`<div class="${CSS_CONTENT_DIV_ENTRY}">-</div><div/>`);
+            }
+            App.log('end', C_APP_TITLE, 'searchMacros');
+        },
+        closeSummBox: function() {
+            App.log('start', C_APP_TITLE, 'closeSummBox');
+            try {
+
+                let [
+                    startPoint,
+                    isEditMode
+                ] = Func.getPageRoot(document.location);
+
+                $(`#${ID_SUMMARY_CONTAINER}`).remove();
+                $(`#${ID_STYLETAG_SUMMARY}`).remove();
+                if (isEditMode) {
+                    let startPointCss = startPoint.find('head');
+                    if (startPointCss) {
+                        startPointCss.find(`#${ID_STYLETAG_ANALYSIS}`).remove();
+                    }
+                } else {
+                    $(`#${ID_STYLETAG_ANALYSIS}`).remove();
+                }
+            } catch (error) {
+                App.err(error, C_APP_TITLE, 'closeSummBox');
+            } finally {
+                App.cursorOff();
+            }
+            App.log('end', C_APP_TITLE, 'closeSummBox');
+        }
+    };
+    // Starting app
+    const App = {
+        A_DBG: false,
+        A_EXPAND_BTN_CAPTION: 'E',
+        A_EXPAND_MAX_HEIGHT: '30px',
+        A_EXPAND_HEIGHT: '30px',
+        A_EXPAND_DISPLAY: 'none',
+        A_SHRING_BTN_CATION: 'S',
+        A_SHRINK_MAX_HEIGHT: '95%',
+        A_SHRINK_HEIGHT: 'auto',
+        A_SHRINK_DISPLAY: 'inline',
+        A_MSG_MAX_LEN: 65535,
+        start: function() {
+            App.log('start ' + document.location, C_APP_TITLE, 'start');
+            Func.createSummBox();
+            App.log('end ' + document.location, C_APP_TITLE, 'start');
+        },
+        getTag: function(tagName) {
+            let found = document.getElementsByTagName(tagName);
+            if (found && found.length > 0) {
+                found = found[0];
+            } else {
+                found = null;
+            }
+            return found;
+        },
+        prepLog: function(msg, caller, callFunc, indent) {
+            indent = !indent ? 0 : indent;
+            caller = !caller ? ' ' : `[${caller}]`;
+            callFunc = !callFunc ? '' : `[${callFunc}()]`;
+            msg = (`${caller}${callFunc}-` + '  '.repeat(indent) + msg).slice(0, App.A_MSG_MAX_LEN);
+            return msg;
+        },
+        log: function(msg, caller, callFunc, indent) {
+            if (window.console) {
+                window.console.log(App.prepLog(msg, caller, callFunc, indent));
+            }
+        },
+        dbg: function(msg, caller, callFunc, indent) {
+            if (App.A_DBG && window.console) {
+                window.console.debug(App.prepLog(msg, caller, callFunc, indent));
+            }
+        },
+        err: function(msg, caller, callFunc, indent) {
+            if (window.console) {
+                window.console.error(App.prepLog(msg, caller, callFunc, indent));
+            }
+        },
+        toString: function(object) {
+            let result = '{}';
+            if (object) {
+                try {
+                    result = JSON.stringify(object);
+                } catch (error) {
+                    App.err(error, C_APP_TITLE, 'toString');
+                }
+            } else {
+                result = 'NULL';
+            }
+            return result;
+        },
+        instanceOf: function(checkType, instance) {
+            let equal = false;
+            if (instance && checkType) {
+                if (TYP_JQUERY == checkType) {
+                    let protoObj = $(instance);
+                    if (protoObj.length > 0) {
+                        let firstObj = protoObj.get(0);
+                        equal = App.toString(firstObj).includes(`"${TYP_JQUERY}`);
+                    }
+                    App.dbg(`(${protoObj}).includes("\"${TYP_JQUERY}") =>`, C_APP_TITLE, 'instanceOf');
+                } else {
+                    let protoObj = Object.getPrototypeOf(instance);
+                    equal = protoObj.toString().includes(` ${checkType}]`)
+                    App.dbg(`(${protoObj}).includes(" ${checkType}]") =>`, C_APP_TITLE, 'instanceOf');
+                }
+            }
+            App.dbg(`=> ${equal}`, C_APP_TITLE, 'instanceOf');
+            return equal;
+        },
+        cursorOn: function() {
+            App.getTag('body').style.cursor = 'progress';
+        },
+        cursorOff: function() {
+            App.getTag('body').style.cursor = 'default';
+        },
+        toggleExpand: function(btnPressed, target, targetChild, targetChildShrinkDisplay) {
+            try {
+                if (btnPressed && target) {
+                    let newMaxHeight;
+                    let newHeight;
+                    let newCaption;
+                    let newDisplay;
+                    if (btnPressed.innerHTML === App.A_EXPAND_BTN_CAPTION) {
+                        newCaption = App.A_SHRING_BTN_CATION;
+                        newMaxHeight = App.A_SHRINK_MAX_HEIGHT;
+                        newHeight = App.A_SHRINK_HEIGHT;
+                        newDisplay = targetChildShrinkDisplay;
+                    } else {
+                        newCaption = App.A_EXPAND_BTN_CAPTION;
+                        newMaxHeight = App.A_EXPAND_MAX_HEIGHT;
+                        newHeight = App.A_EXPAND_HEIGHT;
+                        newDisplay = App.A_EXPAND_DISPLAY;
+                    }
+                    target.style.maxHeight = newMaxHeight;
+                    target.style.height = newHeight;
+                    if (targetChild) {
+                        targetChild.style.display = newDisplay;
+                    }
+                    btnPressed.innerHTML = newCaption;
+                }
+            } catch (error) {
+                App.err(error, C_APP_TITLE, 'toggleExpand');
+            }
+        },
+        createCss: function(startPointCss, tagId, cssStyles, isCssClazz) {
+            App.dbg('start', C_APP_TITLE, 'createCss');
+            if (!startPointCss instanceof Element) {
+                startPointCss = startPointCss.get(0);
+            }
+            if (startPointCss) {
+                try {
+                    let styleTag = document.createElement('style');
+                    Object.assign(styleTag, {
+                        id: tagId
+                    });
+                    if (styleTag) {
+                        let stylePrefix = isCssClazz ? '.' : '';
+                        App.dbg(`stylePrefix "${stylePrefix}"`, C_APP_TITLE, 'createCss');
+                        cssStyles.forEach((styleText, cssStyle) => {
+                            App.dbg(`cssStyle "${cssStyle}"`, C_APP_TITLE, 'createCss');
+                            let styleEntry = `${stylePrefix}${cssStyle} {${styleText}}\n`;
+                            App.dbg(`styleEntry ` + App.toString(styleEntry), C_APP_TITLE, 'createCss');
+                            styleTag.innerText += styleEntry;
                         });
-                        if (!found) {
-                summaryBox.append('<div>-</div><div/>');
+                        startPointCss.append(styleTag);
+                    };
+                } catch (error) {
+                    App.err(error, C_APP_TITLE, 'createCss');
                 }
-                },
-                analyze: function (startPoint) {
-                $("body").css("cursor", "progress");
-                        // remove previous analysis
-                        let oldContent = $("#dcm-sum-content div");
-                        oldContent.remove();
-                        // start new analysis
-                        // unsupported
-                        let summaryBox = $("#dcm-sum-content");
-                        let summaryHeader = '<span style="color:#e90f40">Unsupported</span>';
-                        Func.searchMacros(macrUnsupp, cssUnsupp, summaryBox, summaryHeader, startPoint);
-                        // currently in discussion
-                        summaryHeader = '<span style="color:#7bcef6">Maybe</span>';
-                        Func.searchMacros(macrMaybe, cssMaybe, summaryBox, summaryHeader, startPoint);
-                        // transitioned
-                        summaryHeader = '<span style="color:#b0c800">Transitioning</span>';
-                        Func.searchMacros(macrTransition, cssTransition, summaryBox, summaryHeader, startPoint);
-                        $("body").css("cursor", "default");
-                },
-                close: function () {
-                $("#dcm-sum-container").remove();
-                        $("#dcm-styleTag").remove();
-                }
-        };
-        const App = {
-        start: function () {
-        Func.createCss();
-                let container = Func.createSumBox($("body"), appTitle, appVersion);
+            }
+            App.dbg('end', C_APP_TITLE, 'createCss');
+        },
+    };
+    // Init App
+    const Init = {
+        start: function() {
+            App.start();
         }
-        };
-        const Init = {
-        start: function () {
-        App.start();
-        }
-        };
-        Init.start();
-        })();
+    };
+    Init.start();
+})();
