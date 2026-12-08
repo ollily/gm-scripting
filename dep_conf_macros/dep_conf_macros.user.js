@@ -35,7 +35,7 @@
  0.05.001: Rewrite macro tagging
  0.06.001: Rewrite macro tagging in edit mode
  */
-(function() {
+(function () {
     'use strict';
     const C_APP_TITLE = 'DCM';
     const C_APP_VERSION = '9.99.999';
@@ -302,7 +302,7 @@
     ]);
     // Application functions
     const Func = {
-        getPageRoot: function(referUrl) {
+        getPageRoot: function (referUrl) {
             App.dbg('start ' + referUrl, C_APP_TITLE, 'getPageRoot');
             let editMode = false;
             let pageRoot;
@@ -313,7 +313,8 @@
                     editMode = true;
                     break;
                 }
-            };
+            }
+            ;
             // Choose entry point
             if (editMode) {
                 pageRoot = $(`#${ID_ROOT_EDITMODE}`).prop('contentDocument');
@@ -334,16 +335,16 @@
                 editMode
             ];
         },
-        createSummBox: function() {
+        createSummBox: function () {
             App.dbg('start', C_APP_TITLE, 'createSummBox');
-            let startPoint = $("head");
+            let startPoint = document.getElementsByTagName('head')[0];
             App.createCss(startPoint, ID_STYLETAG_SUMMARY, arrStylesSummaryBox, true);
             startPoint = $('body');
             let summaryBox = Func.drawSummBox(startPoint, C_APP_TITLE, C_APP_VERSION);
             App.dbg('end', C_APP_TITLE, 'createSummBox');
             return summaryBox;
         },
-        drawSummBox: function(parent, title, version) {
+        drawSummBox: function (parent, title, version) {
             App.dbg('start', C_APP_TITLE, 'drawSummBox');
             let captionTitle = `${title}-${version}`;
             let summaryBox;
@@ -362,20 +363,20 @@
                 summaryBox += `<div id="${ID_SUMMARY_CONTENT}" class="${CSS_CONTENT}"></div>`;
                 summaryBox += `</div>`;
                 parent.prepend(summaryBox);
-                $(`#${ID_BTN_START}`).on("click", function() {
+                $(`#${ID_BTN_START}`).on("click", function () {
                     Func.startAnalyze();
                 });
-                $(`#${ID_BTN_EXPAND}`).on('click', function() {
+                $(`#${ID_BTN_EXPAND}`).on('click', function () {
                     App.toggleExpand($(`#${ID_BTN_EXPAND}`), $(`#${ID_SUMMARY_CONTAINER}`), $(`#${ID_SUMMARY_CONTENT}`), 'grid');
                 });
-                $(`#${ID_BTN_CLOSE}`).on('click', function() {
+                $(`#${ID_BTN_CLOSE}`).on('click', function () {
                     Func.closeSummBox()
                 });
             }
             App.dbg('end', captionTitle, 'drawSummBox');
             return summaryBox;
         },
-        startAnalyze: function() {
+        startAnalyze: function () {
             App.dbg('start ' + document.location, C_APP_TITLE, 'startAnalyze');
             try {
                 let [
@@ -396,7 +397,7 @@
             }
             App.dbg('end', C_APP_TITLE, 'startAnalyze');
         },
-        analyze: function(startPoint, startPointCss, isEditMode) {
+        analyze: function (startPoint, startPointCss, isEditMode) {
             App.dbg('start', C_APP_TITLE, 'analyze');
             try {
                 App.cursorOn();
@@ -430,7 +431,7 @@
                 MACR_TRANSITION.forEach((macro) => {
                     arrStylesDynamic.set(`#${startPointId} *[data-macro-name="${macro}"]`, STYLE_TRANSITION);
                 });
-                App.createCss(startPointCss, ID_STYLETAG_ANALYSIS, arrStylesDynamic, false);
+                App.createCss(startPointCss.get(0), ID_STYLETAG_ANALYSIS, arrStylesDynamic, false);
                 App.dbg('04', C_APP_TITLE, 'analyze');
             } catch (error) {
                 App.err(error, C_APP_TITLE, 'analyze');
@@ -439,7 +440,7 @@
             }
             App.dbg('end', C_APP_TITLE, 'analyze');
         },
-        analyzeSummBox: function(startPoint, isEditMode) {
+        analyzeSummBox: function (startPoint, isEditMode) {
             App.dbg('start', C_APP_TITLE, 'analyzeSummBox');
             try {
                 App.cursorOn();
@@ -470,7 +471,7 @@
             }
             App.dbg('end', C_APP_TITLE, 'analyzeSummBox');
         },
-        searchMacros: function(macroList, summaryBox, summaryHeader, startPoint, isEditMode) {
+        searchMacros: function (macroList, summaryBox, summaryHeader, startPoint, isEditMode) {
             App.dbg('start', C_APP_TITLE, 'searchMacros');
             let found = false;
             summaryBox.append(`<div class="${CSS_CONTENT_DIV_TITLE}">${summaryHeader}</div><div/>`);
@@ -483,7 +484,7 @@
                         found = true;
                         summaryBox.append(
                             `<div class="${CSS_CONTENT_DIV_ENTRY}">${macro}</div><div class="${CSS_CONTENT_DIV_ENTRY}">${foundMacros.length}</div>`
-                        )
+                            )
                         if (!isEditMode) {
                             foundMacros.attr('title', macro);
                         }
@@ -495,7 +496,7 @@
             }
             App.dbg('end', C_APP_TITLE, 'searchMacros');
         },
-        startAnalyzeOld: function() {
+        startAnalyzeOld: function () {
             App.log('Analyze URL: ' + document.location, C_APP_TITLE, 'startAnalyzeOld');
             let startPoint = Func.getPageRoot(document.location);
             if (startPoint) {
@@ -504,7 +505,7 @@
                 Func.analyze(startPoint);
             }
         },
-        analyzeOld: function(startPoint) {
+        analyzeOld: function (startPoint) {
             try {
                 App.cursorOn();
                 // remove previous analysis
@@ -527,7 +528,7 @@
                 App.cursorOff();
             }
         },
-        searchMacrosOld: function(macroList, cssClazz, summaryBox, summaryHeader, startPoint) {
+        searchMacrosOld: function (macroList, cssClazz, summaryBox, summaryHeader, startPoint) {
             let found = false;
             summaryBox.append(`<div class="${CSS_CONTENT_DIV_TITLE}">${summaryHeader}</div><div/>`);
             macroList.forEach((macro) => {
@@ -539,7 +540,7 @@
                         found = true;
                         summaryBox.append(
                             `<div class="${CSS_CONTENT_DIV_ENTRY}">${macro}</div><div class="${CSS_CONTENT_DIV_ENTRY}">${foundMacros.length}</div>`
-                        )
+                            )
                         foundMacros.addClass(cssClazz);
                         foundMacros.attr("title", macro);
                     }
@@ -549,7 +550,7 @@
                 summaryBox.append(`<div class="${CSS_CONTENT_DIV_ENTRY}">-</div><div/>`);
             }
         },
-        closeSummBox: function() {
+        closeSummBox: function () {
             $(`#${ID_SUMMARY_CONTAINER}`).remove();
             $(`#${ID_STYLETAG_ANALYSIS}`).remove();
             $(`#${ID_STYLETAG_SUMMARY}`).remove();
@@ -567,34 +568,34 @@
         A_SHRINK_HEIGHT: 'auto',
         A_SHRINK_DISPLAY: 'inline',
         A_MSG_MAX_LEN: 65535,
-        start: function() {
+        start: function () {
             App.log('start ' + document.location, C_APP_TITLE, 'start');
             Func.createSummBox();
             App.log('end ' + document.location, C_APP_TITLE, 'start');
         },
-        prepLog: function(msg, caller, callFunc, indent) {
+        prepLog: function (msg, caller, callFunc, indent) {
             indent = !indent ? 0 : indent;
             caller = !caller ? ' ' : `[${caller}]`;
             callFunc = !callFunc ? '' : `[${callFunc}()]`;
             msg = (`${caller}${callFunc}-` + '  '.repeat(indent) + msg).slice(0, App.A_MSG_MAX_LEN);
             return msg;
         },
-        log: function(msg, caller, callFunc, indent) {
+        log: function (msg, caller, callFunc, indent) {
             if (window.console) {
                 window.console.log(App.prepLog(msg, caller, callFunc, indent));
             }
         },
-        dbg: function(msg, caller, callFunc, indent) {
+        dbg: function (msg, caller, callFunc, indent) {
             if (window.console) {
                 window.console.debug(App.prepLog(msg, caller, callFunc, indent));
             }
         },
-        err: function(msg, caller, callFunc, indent) {
+        err: function (msg, caller, callFunc, indent) {
             if (window.console) {
                 window.console.error(App.prepLog(msg, caller, callFunc, indent));
             }
         },
-        toString: function(object) {
+        toString: function (object) {
             let result = '{}';
             if (object) {
                 try {
@@ -607,7 +608,7 @@
             }
             return result;
         },
-        instanceOf: function(checkType, instance) {
+        instanceOf: function (checkType, instance) {
             let equal = false;
             if (instance && checkType) {
                 if (TYP_JQUERY == checkType) {
@@ -626,13 +627,13 @@
             App.dbg(`=> ${equal}`, C_APP_TITLE, 'instanceOf');
             return equal;
         },
-        cursorOn: function() {
+        cursorOn: function () {
             $('body').css('cursor', 'progress');
         },
-        cursorOff: function() {
+        cursorOff: function () {
             $('body').css('cursor', 'default');
         },
-        toggleExpand: function(btnPressed, target, targetChild, targetChildShrinkDisplay) {
+        toggleExpand: function (btnPressed, target, targetChild, targetChildShrinkDisplay) {
             try {
                 if (btnPressed && target) {
                     let newMaxHeight;
@@ -661,7 +662,36 @@
                 // ignore
             }
         },
-        createCss: function(startPointCss, tagId, cssStyles, isCssClazz) {
+        createCss: function (startPointCss, tagId, cssStyles, isCssClazz) {
+            App.dbg('start', C_APP_TITLE, 'createCss');
+            if (!startPointCss instanceof Element) {
+                startPointCss = startPointCss.get(0);
+            }
+            if (startPointCss) {
+                App.dbg(`startPoint ` + App.toString(startPointCss), C_APP_TITLE, 'createCss');
+                try {
+                    let styleTag = document.createElement('style');
+                    styleTag.setAttribute('id', tagId);
+                    App.dbg(`styleTag ` + App.toString(styleTag), C_APP_TITLE, 'createCss');
+                    if (styleTag) {
+                        let stylePrefix = isCssClazz ? '.' : '';
+                        App.dbg(`stylePrefix "${stylePrefix}"`, C_APP_TITLE, 'createCss');
+                        cssStyles.forEach((styleText, cssStyle) => {
+                            App.dbg(`cssStyle "${cssStyle}"`, C_APP_TITLE, 'createCss');
+                            let styleEntry = `${stylePrefix}${cssStyle} {${styleText}}`;
+                            App.dbg(`styleEntry ` + App.toString(styleEntry), C_APP_TITLE, 'createCss');
+                            styleTag.innerHTML += styleEntry;
+                        });
+                        startPointCss.append(styleTag);
+                    }
+                    ;
+                } catch (error) {
+                    App.err(error, C_APP_TITLE, 'createCss');
+                }
+            }
+            App.dbg('end', C_APP_TITLE, 'createCss');
+        },
+        createCssOld: function (startPointCss, tagId, cssStyles, isCssClazz) {
             App.dbg('start', C_APP_TITLE, 'createCss');
             if (startPointCss) {
                 App.dbg(`startPoint ` + App.toString(startPointCss), C_APP_TITLE, 'createCss');
@@ -679,7 +709,8 @@
                             //                            App.dbg(`styleEntry ` + App.toString(styleEntry), C_APP_TITLE, 'createCss');
                             styleTag.append(styleEntry);
                         });
-                    };
+                    }
+                    ;
                 } catch (error) {
                     App.err(error, C_APP_TITLE, 'createCss');
                 }
@@ -689,7 +720,7 @@
     };
     // Init App
     const Init = {
-        start: function() {
+        start: function () {
             App.start();
         }
     };
