@@ -4,17 +4,16 @@
 // @description:de  Hinterlegt die Vorlagen im "Create.."-Menu mit einer Farbe, abhängig vom Addon
 // @tag             Atlassian
 // @tag             Confluence
-// @tag             Template
 // @tag             Datacenter
-// @tag             Cloud
+// @tag             Layout-Modification
 // @author          ollily
 // @license         Apache License, Version 2.0
 // @license         https://www.apache.org/licenses/LICENSE-2.0.txt
 // @homepageURL     https://ollily.github.io/gm-scripting/
 // @supportURL      https://github.com/ollily/gm-scripting/issues
-// @updateURL       https://cdn.jsdelivr.net/gh/ollily/gm-scripting/dep_conf_macros/highlight_conf_tpl.user.js
-// @downloadURL     https://cdn.jsdelivr.net/gh/ollily/gm-scripting/dep_conf_macros/highlight_conf_tpl.user.js
-// @source          https://github.com/ollily/gm-scripting/dep_conf_macros/highlight_conf_tpl.user.js
+// @updateURL       https://cdn.jsdelivr.net/gh/ollily/gm-scripting/highlight_conf_tpl/highlight_conf_tpl.user.js
+// @downloadURL     https://cdn.jsdelivr.net/gh/ollily/gm-scripting/highlight_conf_tpl/highlight_conf_tpl.user.js
+// @source          https://github.com/ollily/gm-scripting/highlight_conf_tpl/highlight_conf_tpl.user.js
 // @icon            https://glowa-net.de/favicon.ico
 // @namespace       http://coding.glowa-net.com
 // @run-at          document-idle
