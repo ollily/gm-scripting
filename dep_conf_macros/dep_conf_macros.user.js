@@ -18,7 +18,11 @@
 // @icon            https://cdn.jsdelivr.net/gh/ollily/gm-scripting/dep_conf_macros/resource/logo.png
 // @namespace       http://coding.glowa-net.com
 // @run-at          document-idle
-// @version         1.00.000
+// @version         1.00.001
+// @compatible      firefox > V138
+// @compatible      chrome > V138
+// @compatible      edge > V138
+// @compatible      opera > V142
 // @require         https://releases.jquery.com/git/jquery-3.x-git.slim.min.js
 // @include         /^https://.*\..*/spaces/.+$/
 // @include         /^https://.*\..*/pages/resumedraft\.action.+$/
@@ -34,11 +38,12 @@
  0.05.001: Rewrite macro tagging
  0.06.001: Rewrite macro tagging in edit mode
  1.00.000: First release
+ 1.01.001: Bugfix release
  */
 (function() {
     'use strict';
     const C_APP_TITLE = 'DCM';
-    const C_APP_VERSION = '1.00.000';
+    const C_APP_VERSION = '1.00.001';
     // Allowed edit mode
     const C_EDITMODE_ALLOWD_ARR = [
         '^http.*?:\/\/.+\..+\/pages\/.+?\.action\?.+$'
