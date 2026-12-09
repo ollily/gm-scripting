@@ -23,7 +23,7 @@
 // @compatible      chrome > V138
 // @compatible      edge > V138
 // @compatible      opera > V142
-// @require         https://releases.jquery.com/git/jquery-3.x-git.slim.min.js
+// @require         https://cdn.jsdelivr.net/gh/ollily/gm-common/gm_tools/jquery/jquery-3.x-git.slim.min.js
 // @include         /^https://.*\..*/spaces/.+$/
 // @include         /^https://.*\..*/pages/resumedraft\.action.+$/
 // @include         /^https://.*\..*/pages/editpage\.action.+$/

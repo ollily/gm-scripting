@@ -18,7 +18,7 @@
 // @namespace       http://coding.glowa-net.com
 // @run-at          document-idle
 // @version         0.01.000
-// @require         https://releases.jquery.com/git/jquery-3.x-git.slim.min.js
+// @require         https://cdn.jsdelivr.net/gh/ollily/gm-common/gm_tools/jquery/jquery-3.x-git.slim.min.js
 // ==/UserScript==
 //
 AJS.toInit(function() {
