@@ -1,29 +1,38 @@
 // ==UserScript==
-// @name         Highlight Confluence Templates
-// @description
-// @version      0.1
-// @author       Oliver Glowa
-// @tag          Userscripts
-// @tag          Confluence
-// @namespace    http://coding.glowa-net.com
-// @license      Apache License, Version 2.0
-// @license      https://www.apache.org/licenses/LICENSE-2.0.txt
-// @homepageURL  -
-// @supportURL   -
-// @source       -
-// @icon         https://glowa-net.de/favicon.ico
-// @grant        none
-// @run-at       document-idle
+// @name            Highlight Confluence Templates
+// @description     Colorize templates in the "Create.."- menu by addon 
+// @description:de  Hinterlegt die Vorlagen im "Create.."-Menu mit einer Farbe, abhängig vom Addon
+// @tag             Atlassian
+// @tag             Confluence
+// @tag             Datacenter
+// @tag             Layout-Modification
+// @author          ollily
+// @license         Apache License, Version 2.0
+// @license         https://www.apache.org/licenses/LICENSE-2.0.txt
+// @homepageURL     https://ollily.github.io/gm-scripting/
+// @supportURL      https://github.com/ollily/gm-scripting/issues
+// @updateURL       https://cdn.jsdelivr.net/gh/ollily/gm-scripting/highlight_conf_tpl/highlight_conf_tpl.user.js
+// @downloadURL     https://cdn.jsdelivr.net/gh/ollily/gm-scripting/highlight_conf_tpl/highlight_conf_tpl.user.js
+// @source          https://github.com/ollily/gm-scripting/highlight_conf_tpl/highlight_conf_tpl.user.js
+// @icon            https://glowa-net.de/favicon.ico
+// @namespace       http://coding.glowa-net.com
+// @run-at          document-idle
+// @version         0.01.000
+// @require         https://cdn.jsdelivr.net/gh/ollily/gm-common/gm_tools/jquery/jquery-3.x-git.slim.min.js
 // ==/UserScript==
-
-AJS.toInit(function () {
+//
+AJS.toInit(function() {
     const bodyNodes = document.getElementsByTagName('body');
     if (bodyNodes.length > 0) {
         const targetNode = bodyNodes[0];
-        const config = {attributes: true, childList: true, subtree: true};
-        const callback = function (_mutationsList, _observer) {
+        const config = {
+            attributes: true,
+            childList: true,
+            subtree: true
+        };
+        const callback = function(_mutationsList, _observer) {
             if (AJS) {
-                AJS.toInit(function () {
+                AJS.toInit(function() {
                     function markElements($elementSel, $color) {
                         const $element = AJS.$($elementSel);
                         if ($element && $element.size() > 0) {
@@ -32,6 +41,7 @@ AJS.toInit(function () {
                             $element.css("padding", "2px 3px");
                         }
                     }
+
                     function addLogo($elementSel) {
                         const $element = AJS.$($elementSel);
                         if ($element && $element.size() > 0) {
